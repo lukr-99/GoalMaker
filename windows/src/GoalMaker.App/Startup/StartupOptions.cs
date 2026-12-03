@@ -75,6 +75,7 @@ public sealed record StartupOptions(bool StartInTray, AppPage? OpenPage, bool No
         "activity" => AppPage.Activity,
         "goals" => AppPage.Goals,
         "life-goals" => AppPage.LifeGoals,
+        "quotes" => AppPage.Quotes,
         "habits" => AppPage.Habits,
         "reviews" => AppPage.Reviews,
         "stats" => AppPage.Stats,

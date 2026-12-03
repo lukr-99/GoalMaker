@@ -34,6 +34,8 @@ import com.goalmaker.app.application.planning.EventList
 import com.goalmaker.app.application.planning.LifeGoalList
 import com.goalmaker.app.application.planning.LifeGoalPictures
 import com.goalmaker.app.application.planning.LifeGoalRules
+import com.goalmaker.app.application.planning.QuoteList
+import com.goalmaker.app.application.motivation.MotivationQuotes
 import com.goalmaker.app.application.planning.WantList
 import com.goalmaker.app.application.planning.NewRows
 import com.goalmaker.app.application.planning.ReminderList
@@ -94,6 +96,7 @@ import com.goalmaker.app.data.update.UpdateFolder
 import com.goalmaker.app.data.update.UpdateNotifications
 import com.goalmaker.app.data.update.WorkManagerUpdateDownloads
 import com.goalmaker.app.domain.design.DesignTokens
+import com.goalmaker.app.ui.widget.MotivationStore
 import com.goalmaker.app.ui.widget.WidgetData
 import com.goalmaker.app.ui.widget.WidgetKind
 import com.goalmaker.app.ui.widget.Widgets
@@ -115,6 +118,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -356,6 +360,12 @@ class AppGraph(context: Context) {
 
     /** Calendar events: trips, holidays and the like that take up days (docs/calendar.md, ADR 0019). */
     val events = EventList(replica, newRows, sync::request)
+
+    /** Quotes the owner keeps to motivate themselves (docs/quotes.md). */
+    val quotes = QuoteList(replica, newRows, sync::request)
+
+    /** The Motivation widgets' words as quotes: the one-time copy and the configure screen's new words. */
+    val motivationQuotes = MotivationQuotes(quotes, MotivationStore.of(appContext)) { newRows.owner() != null }
 
     /**
      * Life goal picture files (ADR 0018): kept in private app storage, sent to the owner's folder in
@@ -818,7 +828,28 @@ class AppGraph(context: Context) {
             show(reminders.catchUp())
         }
         if (visible && !localOnly) changeFeed.start()
+        copyMotivationWords()
         updateProfile()
+    }
+
+    /**
+     * The words Motivation widgets kept before quotes become quotes (docs/quotes.md). It runs after a
+     * sync has brought down the quotes already made elsewhere, so the same words are not added twice,
+     * and once offline too: the words are safe in the outbox. Nothing is lost if it fails, as the
+     * widgets keep their words; the next start tries again.
+     */
+    private fun copyMotivationWords() {
+        scope.launch(io) {
+            try {
+                if (!motivationQuotes.needed()) return@launch
+                if (!localOnly) sync.syncNow()
+                if (motivationQuotes.copyOld().isNotEmpty()) Widgets.redraw(appContext, WidgetKind.MOTIVATION)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(LOG_TAG, "The Motivation widgets' words could not be copied to quotes", error)
+            }
+        }
     }
 
     // Best effort: offline, the next sign-in or day-start change writes it.

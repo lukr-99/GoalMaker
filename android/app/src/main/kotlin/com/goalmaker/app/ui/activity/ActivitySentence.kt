@@ -38,6 +38,7 @@ fun activitySentence(row: ActivityRow): String {
         "life_goals" -> stringResource(R.string.activity_life_goal, subject)
         "life_goal_pictures" -> stringResource(R.string.activity_life_goal_picture)
         "events" -> stringResource(R.string.activity_event, subject)
+        "quotes" -> stringResource(R.string.activity_quote, subject)
         "tally_categories" -> stringResource(R.string.activity_tally_category, subject)
         "tally_rules" -> stringResource(R.string.activity_tally_rule)
         else -> entry.entity

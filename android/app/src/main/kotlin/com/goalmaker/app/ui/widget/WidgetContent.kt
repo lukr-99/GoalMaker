@@ -13,6 +13,7 @@ import com.goalmaker.app.application.planning.LifeGoalPicture
 import com.goalmaker.app.application.planning.LifeGoalRules
 import com.goalmaker.app.application.planning.ListRules
 import com.goalmaker.app.application.planning.ProjectItem
+import com.goalmaker.app.application.planning.QuoteItem
 import com.goalmaker.app.application.planning.TaskItem
 import com.goalmaker.app.application.planning.TaskState
 import com.goalmaker.app.domain.planning.FocusBoardRules
@@ -29,10 +30,16 @@ object WidgetContent {
     const val ROWS = 8
 
     /**
-     * The Habits widget scrolls, so it takes every habit on Today up to this many: a cap only so a
-     * launcher is never handed an endless list.
+     * The habits the widget reads from Today, at most: a cap only so a widget is never handed an
+     * endless list. It shows those that fit ([habitFit]).
      */
     const val HABIT_ROWS = 60
+
+    /**
+     * Glance draws at most this many children in a Column or Row and drops the rest, so the Habits
+     * widget never stacks more rows than this.
+     */
+    const val GLANCE_CHILDREN = 10
 
     /**
      * The Focus Board widget scrolls too, so it takes the board up to this many items: a cap only so
@@ -102,12 +109,31 @@ object WidgetContent {
     /**
      * How many columns the Habits widget lays [count] habits out in, at [width] by [height] dp: two
      * compact tiles side by side once the widget is wide enough for them and the habits would not all
-     * fit one under another; otherwise one. Either way the list scrolls when there are more than fit.
+     * fit one under another; otherwise one.
      */
     fun habitColumns(count: Int, width: Float, height: Float): Int {
         if (width < HABIT_GRID_MIN_WIDTH) return 1
         val fit = maxOf(1, ((height - HABIT_CHROME) / HABIT_ROW).toInt())
         return if (count > fit) 2 else 1
+    }
+
+    /**
+     * How the Habits widget fills a widget [width] by [height] dp with [total] habits: in [columns],
+     * the first [shown] habits, and [hidden] left for the "+N more" line, which opens the app.
+     */
+    data class HabitFit(val columns: Int, val shown: Int, val hidden: Int)
+
+    /**
+     * The habits are plain rows, not a scrolling list, so a tap on one reaches the app the way a
+     * Today row's does (docs/pitfalls.md). Everything that fits is shown. When it does not all fit,
+     * the "+N more" line takes one row's room (at least one row of habits stays).
+     */
+    fun habitFit(total: Int, width: Float, height: Float): HabitFit {
+        val columns = habitColumns(total, width, height)
+        val rows = minOf(GLANCE_CHILDREN, maxOf(1, ((height - HABIT_CHROME) / HABIT_ROW).toInt()))
+        if (total <= rows * columns) return HabitFit(columns, total, 0)
+        val shown = minOf(total, maxOf(1, rows - 1) * columns)
+        return HabitFit(columns, shown, total - shown)
     }
 
     // Today's value of a habit, leaving out a skipped or failed day.
@@ -126,6 +152,17 @@ object WidgetContent {
         current(all, horizon, today).filter { it.status == GoalRules.OPEN }
             .sortedWith(compareBy(GoalItem::position).thenBy { it.title.lowercase(java.util.Locale.ROOT) })
             .map { goal -> goal.emoji?.takeIf(String::isNotBlank)?.let { "$it ${goal.title}" } ?: goal.title }
+
+    /**
+     * What a Motivation widget in Quote mode draws (docs/quotes.md): the current words and author of
+     * [quote], the one [choice] points at as the replica has it, while it is there and not deleted;
+     * otherwise the widget's own copy of the words. Null when there is neither.
+     */
+    fun motivationQuote(choice: MotivationChoice, quote: QuoteItem?): WidgetQuote? {
+        val live = quote?.takeIf { !it.deleted && it.id == choice.quoteId && it.text.isNotBlank() }
+        if (live != null) return WidgetQuote(live.text, live.author?.takeIf(String::isNotBlank))
+        return choice.text.trim().takeIf(String::isNotEmpty)?.let { WidgetQuote(it) }
+    }
 
     /** True when this [horizon]'s current period has goals and every one not dropped is done. */
     fun goalsAllDone(all: List<GoalItem>, horizon: GoalHorizon, today: LocalDate): Boolean {

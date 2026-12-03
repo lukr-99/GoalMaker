@@ -179,6 +179,7 @@ public sealed class AppGraph : IDisposable
         ReminderRows = new ReminderList(replica, newRows, Sync.Request);
         LifeGoals = new LifeGoalList(replica, newRows, Sync.Request);
         Events = new EventList(replica, newRows, Sync.Request);
+        Quotes = new QuoteList(replica, newRows, Sync.Request);
         Reminders = new ReminderService(
             ReminderRows,
             Tasks,
@@ -350,6 +351,8 @@ public sealed class AppGraph : IDisposable
             LifeGoals, LifeGoalPictures, Settings, strings, TimeProvider.System, runOnUi, PictureShrinker.Shrink, () => PickPictures(strings));
         // A life goal added, closed, reopened or deleted moves the why reminder's alarm and may settle its toast.
         LifeGoals.Changed += (_, _) => runOnUi(SettleReminders);
+        // Quotes (docs/quotes.md): the owner's words, which the phone's Motivation widget can show.
+        QuotesPage = new QuotesViewModel(Quotes, strings, TimeProvider.System, runOnUi);
         Reviews = new ReviewList(replica, newRows, Sync.Request);
         // Tally's categories by name and palette color, the shipped ones and the owner's (docs/tally.md).
         TallyLabels NameTally(IReadOnlyList<TallyCategory> own) => new(tallyDefaults, own, strings, Theme.SwatchBrush);
@@ -396,7 +399,7 @@ public sealed class AppGraph : IDisposable
             Tasks, ReminderRows, Areas, Tags, Projects, Settings, strings, Theme.AreaBrush, TimeProvider.System, id => OpenTask(id, AppPage.Calendar), runOnUi, OpenProject, HabitsPage, Habits, Events, Chat);
         // The Places page that All places opens: a live tile for every place (ADR 0014).
         PlacesHub = new PlacesHubViewModel(
-            Places, Tasks, HabitsPage, Habits, Goals, LifeGoals, Reviews, Wants, Tally, NameTally, Settings, strings, TimeProvider.System, runOnUi);
+            Places, Tasks, HabitsPage, Habits, Goals, LifeGoals, Quotes, Reviews, Wants, Tally, NameTally, Settings, strings, TimeProvider.System, runOnUi);
         // An amount habit tapped on Today asks for its value on the Habits page.
         HabitsPage.LogRequested += (_, _) => PageRequested?.Invoke(this, AppPage.Habits);
         HabitsPage.PageWanted += (_, _) => PageRequested?.Invoke(this, AppPage.Habits);
@@ -622,6 +625,12 @@ public sealed class AppGraph : IDisposable
 
     /// <summary>The Life goals page.</summary>
     public LifeGoalsViewModel LifeGoalsPage { get; private set; } = null!;
+
+    /// <summary>The owner's quotes (docs/quotes.md).</summary>
+    public QuoteList Quotes { get; private set; } = null!;
+
+    /// <summary>The Quotes page.</summary>
+    public QuotesViewModel QuotesPage { get; private set; } = null!;
 
     /// <summary>The owner's habits, their check-ins and pauses (docs/habits.md).</summary>
     public HabitList Habits { get; private set; } = null!;

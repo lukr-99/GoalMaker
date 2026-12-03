@@ -978,6 +978,7 @@
     <string name="widget_habits_title">Habits</string>
     <string name="widget_habits_header">Habits · %1$d left</string>
     <string name="widget_habits_empty">No habits due today.</string>
+    <string name="widget_habits_more">+%1$d more</string>
     <string name="widget_habits_preview_header">Habits · 4 left</string>
     <string name="widget_habits_preview_first">●  🧘 Meditate</string>
     <string name="widget_habits_preview_second">○  💧 Water  3 of 8</string>
@@ -986,21 +987,23 @@
     <string name="widget_habits_preview_fifth">○  🦷 Floss</string>
     <string name="widget_habits_preview_sixth">○  🌱 Water the plants</string>
     <string name="widget_habits_description">The habits for today, one tap to check one in.</string>
-    <string name="widget_motivation_description">Your own words, or your goals for this week, month or year.</string>
+    <string name="widget_motivation_description">One of your quotes, or your goals for this week, month or year.</string>
     <string name="widget_motivation_week">This week\'s goals</string>
     <string name="widget_motivation_month">This month\'s goals</string>
     <string name="widget_motivation_year">This year\'s goals</string>
     <string name="widget_motivation_no_goals">No goals here yet. Tap to open Goals.</string>
     <string name="widget_motivation_all_done">Every goal here is done. Tap to open Goals.</string>
-    <string name="widget_motivation_no_text">Tap to write your own words.</string>
+    <string name="widget_motivation_no_text">Tap to pick a quote.</string>
     <string name="widget_motivation_setup_title">Motivation widget</string>
     <string name="widget_motivation_setup_cancel">Close without saving</string>
     <string name="widget_motivation_setup_show">Show</string>
-    <string name="widget_motivation_mode_text">My own words</string>
-    <string name="widget_motivation_mode_goals">My goals</string>
-    <string name="widget_motivation_text_label">Your words</string>
+    <string name="widget_motivation_mode_text">Quote</string>
+    <string name="widget_motivation_mode_goals">Goals</string>
+    <string name="widget_motivation_text_label">New quote</string>
     <string name="widget_motivation_text_placeholder">Free time is not wasted time.</string>
-    <string name="widget_motivation_text_hint">Kept on this phone only. Tap the widget to change them.</string>
+    <string name="widget_motivation_text_hint">Saved to your Quotes. Tap the widget to pick another.</string>
+    <string name="widget_motivation_setup_quotes">Your quotes</string>
+    <string name="widget_motivation_no_quotes">No quotes yet. Type one below and it joins your Quotes.</string>
     <string name="widget_motivation_setup_which">Which goals</string>
     <string name="widget_motivation_pick_week">This week</string>
     <string name="widget_motivation_pick_month">This month</string>
@@ -1207,6 +1210,7 @@
     <string name="activity_life_goal">the life goal “%1$s”</string>
     <string name="activity_life_goal_picture">a life goal picture</string>
     <string name="activity_event">the event “%1$s”</string>
+    <string name="activity_quote">the quote “%1$s”</string>
     <string name="activity_tally_category">the Tally category “%1$s”</string>
     <string name="activity_tally_rule">a Tally rule</string>
     <string name="activity_bought">%1$s bought %2$s</string>
@@ -1551,6 +1555,31 @@
     <string name="settings_why_every_3_days">Every 3 days</string>
     <string name="settings_why_daily">Daily</string>
     <string name="places_life_goals_none">What do you want in life?</string>
+
+    <!-- Quotes (docs/quotes.md, M11-02) -->
+    <string name="quotes_title">Quotes</string>
+    <string name="quotes_empty">Keep the words that keep you going. Tap New quote to add one, and the Motivation widget on your home screen can show it.</string>
+    <string name="quotes_add">New quote</string>
+    <string name="quotes_edit">Edit</string>
+    <string name="quotes_edit_title">Edit quote</string>
+    <string name="quotes_text_field">The words</string>
+    <string name="quotes_text_placeholder">Free time is not wasted time.</string>
+    <string name="quotes_author_field">Who said it (optional)</string>
+    <string name="quotes_author_hint">Or where it is from.</string>
+    <string name="quotes_save">Save</string>
+    <string name="quotes_menu">More for %1$s</string>
+    <string name="quotes_move_up">Move up</string>
+    <string name="quotes_move_down">Move down</string>
+    <string name="quotes_delete">Delete</string>
+    <string name="quotes_delete_question">Delete this quote?</string>
+    <string name="quotes_cancel">Cancel</string>
+    <string name="quotes_deleted_message">Quote deleted</string>
+    <string name="quotes_by_claude">by Claude</string>
+    <plurals name="places_quotes">
+        <item quantity="one">%1$d quote</item>
+        <item quantity="other">%1$d quotes</item>
+    </plurals>
+    <string name="places_quotes_none">Words that keep you going</string>
 
     <!-- Focus Board -->
     <string name="focus_title">Focus</string>

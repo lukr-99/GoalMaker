@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "description": "Quotes (docs/quotes.md, supabase/migrations/0031_quotes.sql). 'clean': what a form or a tool keeps of the words and the author before it writes: both trimmed of spaces and line breaks at the ends; words that are blank are refused (null) and longer words are cut to 400 characters; an author that is blank is none (null) and a longer one is cut to 200. 'order': quotes by position, then createdAt, then id. 'same': whether a widget's words are a quote already, so the phone's one-time copy of the Motivation widgets' words adds no repeats: the cleaned words are equal, letter case and the author aside, with every run of spaces and line breaks inside counted as one space. Only the phone reads 'same'.",
+  "limits": {
+    "text": 400,
+    "author": 200
+  },
+  "clean": [
+    {
+      "name": "words and an author are trimmed",
+      "text": "  Free time is not wasted time \n",
+      "author": " A friend ",
+      "expect": { "text": "Free time is not wasted time", "author": "A friend" }
+    },
+    {
+      "name": "line breaks inside the words stay",
+      "text": "Line one\nLine two",
+      "author": null,
+      "expect": { "text": "Line one\nLine two", "author": null }
+    },
+    {
+      "name": "a blank author is none",
+      "text": "Keep going",
+      "author": "   ",
+      "expect": { "text": "Keep going", "author": null }
+    },
+    {
+      "name": "blank words are refused",
+      "text": " \n ",
+      "author": "Someone",
+      "expect": null
+    },
+    {
+      "name": "words over 400 characters are cut to 400",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcd",
+      "author": null,
+      "expect": {
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": null
+      }
+    }
+  ],
+  "order": [
+    {
+      "name": "by position, then made, then id",
+      "quotes": [
+        { "id": "a", "position": 2.0, "createdAt": "2026-12-01T08:00:00Z" },
+        { "id": "b", "position": 1.0, "createdAt": "2026-12-02T08:00:00Z" },
+        { "id": "d", "position": 1.0, "createdAt": "2026-11-30T08:00:00Z" },
+        { "id": "c", "position": 1.0, "createdAt": "2026-11-30T08:00:00Z" },
+        { "id": "e", "position": 0.5, "createdAt": "2026-12-03T08:00:00Z" }
+      ],
+      "expect": ["e", "c", "d", "b", "a"]
+    },
+    {
+      "name": "nothing",
+      "quotes": [],
+      "expect": []
+    }
+  ],
+  "same": [
+    {
+      "name": "the same words",
+      "a": "Free time is not wasted time",
+      "b": "Free time is not wasted time",
+      "expect": true
+    },
+    {
+      "name": "letter case and spaces at the ends aside",
+      "a": "  free time is NOT wasted time ",
+      "b": "Free time is not wasted time",
+      "expect": true
+    },
+    {
+      "name": "a line break inside counts as a space",
+      "a": "Free time\nis not wasted   time",
+      "b": "Free time is not wasted time",
+      "expect": true
+    },
+    {
+      "name": "other words",
+      "a": "Free time is wasted time",
+      "b": "Free time is not wasted time",
+      "expect": false
+    }
+  ]
+}

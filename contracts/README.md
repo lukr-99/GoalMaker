@@ -5,8 +5,8 @@ here as data. Both test suites load the same files, so a disagreement fails CI i
 wrong. The Claude connector's TypeScript rules (`supabase/functions/_shared/rules/rules_test.ts`) run
 the planning files too: lists, plan, recurrence, archive, the ritual ids in reminders, reviews, goals,
 habits and projects, and `wants_test.ts`, `digest_test.ts`, `tally_test.ts`, `quickAdd_test.ts`,
-`lifeGoals_test.ts`, `focus_test.ts`, `allTasks_test.ts` and `tagRules_test.ts` run wants, the review
-digest, Tally, the bottom bar's lines, life goals, the Focus Board, All tasks and tags.
+`lifeGoals_test.ts`, `quotes_test.ts`, `focus_test.ts`, `allTasks_test.ts` and `tagRules_test.ts` run wants, the review
+digest, Tally, the bottom bar's lines, life goals, quotes, the Focus Board, All tasks and tags.
 
 | File | Rule | Kotlin test | C# test |
 | --- | --- | --- | --- |
@@ -36,6 +36,7 @@ digest, Tally, the bottom bar's lines, life goals, the Focus Board, All tasks an
 | `vectors/wants.json` | Want cooldowns, states, the ready notification, the stats block and the thresholds id ([wants](../docs/wants.md)) | `WantRulesContractTest` | `WantRulesContractTests` |
 | `vectors/tally.json` | Tally: which category and project time goes to, editor folders, idle, daily totals and their ids, the twelve-week stats, and the Tally place's own-device look: a window's site or folder, the day by hour and the apps by category ([tally](../docs/tally.md)) | `TallyRulesContractTest` | `TallyRulesContractTests` |
 | `vectors/life-goals.json` | Life goals: time left, order, and the why reminder's hash, moment, life goal, look and next alarm ([life goals](../docs/life-goals.md)) | `LifeGoalRulesContractTest` | `LifeGoalRulesContractTests` |
+| `vectors/quotes.json` | Quotes: cleaning the words and the author, their order, and when a widget's words are a quote already (phone only) ([quotes](../docs/quotes.md)) | `QuoteRulesContractTest` | `QuoteRulesContractTests` |
 | `vectors/navigation.json` | Pinned places, the phone's limit of four, stored pins and the Places count (ADR 0014) | `PlaceRulesContractTest` | `PlaceRulesContractTests` |
 | `vectors/settings.json` | The Settings page: section order, the chips or list only with 4+ sections, the current section (80 line, the bottom, a jump's target), the jump scroll's time, the jump and scroll hints with reduce motion, the Saved mark's timing, the update deep link ([design](../docs/design/spec.md#settings)) | `SettingsPageRulesContractTest` | `SettingsPageRulesContractTests` |
 | `vectors/about.json` | Who made GoalMaker, the three links and their handles in order, and the author card's monogram ([about](../docs/about.md)) | `AboutContractTest` | `AboutContractTests` |

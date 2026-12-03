@@ -19,10 +19,17 @@ item names its project in small muted text after the title, as the lists' chip d
 
 The habits on Today: due today, not paused, and not kept off Today ([habits](habits.md)). The header
 counts the ones left the way Today does, so a limit or a skipped habit never holds it up.
-Every habit on Today is listed (up to 60) and the list scrolls; when the widget is at least 220 dp
-wide and the habits don't fit one column, they sit in two columns of compact tiles, a long name cut
-so its count stays visible (the owner's board item "Habits widget doesn't include more than 7 habits
-well").
+The widget shows every habit that fits its real size (`SizeMode.Exact`); when the widget is at least
+220 dp wide and the habits don't fit one column, they sit in two columns of compact tiles, a long name
+cut so its count stays visible (the owner's board item "Habits widget doesn't include more than 7
+habits well"). Habits that still don't fit are counted in a "+N more" line, which opens the app
+(`WidgetContent.habitFit`). A 3 by 2 widget holds about four rows, so eight habits in two columns.
+
+The habits are plain rows, not a scrolling list. From October to December 2026 they scrolled, and on
+the owner's phone a tap on a habit did nothing at all (GM-126): a tap on a list item goes through
+Glance's trampoline activity, while a plain row's tap reaches `CheckInHabitAction` directly, as a Today
+row's does ([pitfalls](pitfalls.md#a-tap-on-a-widgets-scrolling-list-never-arrives)). Glance draws at
+most ten children in a column, so the widget stacks at most ten rows (twenty habits in two columns).
 Each has a mark for whether its period is met, its emoji and, for a habit that counts something, how
 far it has got. One tap checks a habit in, exactly as tapping its ring in the
 app does. A habit measured by an amount fills the rest of the day's target in that tap, as the app's
@@ -49,19 +56,32 @@ rings take the size the widget is given. A tap opens the Goals place.
 
 ## Motivation
 
-The owner's own words ("Free time is not wasted time"), or their goals for this week, this month or
-this year as plain written lines, in large calm type. Only open goals are listed: a goal marked done
-or dropped leaves the widget, so it shows what is still to reach. When every goal of that period is
-done, it says so instead of "No goals here yet". The type follows the theme's headings (Track
-slants it) and shrinks to fit however the widget is sized (`MotivationFit`): a short phrase fills
-it and a long list still shows.
+One of the owner's [quotes](quotes.md) ("Free time is not wasted time") with its author under it, or
+their goals for this week, this month or this year as plain written lines, in large calm type. Only
+open goals are listed: a goal marked done or dropped leaves the widget, so it shows what is still to
+reach. When every goal of that period is done, it says so instead of "No goals here yet". The type
+follows the theme's headings (Track slants it) and shrinks to fit however the widget is sized
+(`MotivationFit`): a short phrase fills it and a long list still shows.
 
-Placing the widget opens its configure screen, which picks the words or the goals; a long press on
-the widget opens it again. What is picked is kept for that one widget, on this phone only
-(`MotivationStore`, keyed by the widget's id), and goes when the widget is removed. Several
-Motivation widgets can each show something else. The goals are read from the replica each time the
-widget is drawn, so a new goal turns up with the next sync. A tap opens Goals when the widget shows
-goals, and the configure screen when it shows the owner's words, so they can change them.
+Placing the widget opens its configure screen, which shows **Quote** or **Goals**; a long press on the
+widget opens it again. Quote lists the saved quotes to pick one, and has a New quote field: words typed
+there are added to the Quotes list on Save (or point at a quote with the same words), so they are never
+kept only in the widget. Signed out, the widget keeps the typed words as its copy until the next
+sign-in copies them.
+
+What is picked is kept for that one widget, on this phone only (`MotivationStore`, keyed by the
+widget's id): the mode, the goals' period, the picked quote's id and a copy of its words. The quote
+mode keeps the stored id `text` from when it showed the owner's own words, so older setups read back.
+The widget draws the quote's current words and author from the replica, so an edit on the PC reaches it
+with the next sync; when the quote is gone (deleted, or the phone signed out), it draws the copy. The
+goals are read from the replica each time the widget is drawn, so a new goal turns up with the next
+sync. Several Motivation widgets can each show something else. A tap opens Goals when the widget shows
+goals, and the configure screen when it shows a quote, so the owner can pick another.
+
+Removing a widget forgets its setup, but no longer its words: they are a quote by then. Words a widget
+kept before quotes are copied into the Quotes list once, at the first start signed in
+(`MotivationQuotes.copyOld`, [quotes](quotes.md#keeping-the-words-the-widgets-already-had)), and the
+widget is drawn again.
 
 The configure screen only edits what that widget shows, so it is not behind the app lock, like the
 widgets themselves ([sign-in](sign-in.md)).
@@ -126,7 +146,7 @@ seconds changed the task but not the widget.
 
 A Spacer in a widget needs a width or a height. With only padding, Glance stretches it over the rest
 of the widget and the rows under it go out of sight; `WidgetLayoutTest` lays Today and Habits out the
-way a launcher does to catch that.
+way a launcher does, with the text's real height, to catch that.
 
 When a widget's rows cannot be read (the replica would not open, or a rule throws), it shows a plain
 card with "Open GoalMaker to see this." instead of Android's "Can't load widget" box, and the error

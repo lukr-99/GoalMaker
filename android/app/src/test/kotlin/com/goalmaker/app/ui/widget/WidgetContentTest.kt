@@ -12,6 +12,7 @@ import com.goalmaker.app.application.planning.HabitRules
 import com.goalmaker.app.application.planning.NewRows
 import com.goalmaker.app.application.planning.ProjectDraft
 import com.goalmaker.app.application.planning.ProjectList
+import com.goalmaker.app.application.planning.QuoteItem
 import com.goalmaker.app.application.planning.TagList
 import com.goalmaker.app.application.planning.TaskList
 import com.goalmaker.app.data.replica.TestReplica
@@ -164,6 +165,20 @@ class WidgetContentTest {
     }
 
     @Test
+    fun `a quote widget draws its quote's current words and author, or its copy when the quote is gone`() {
+        val choice = MotivationChoice(MotivationMode.TEXT, "Free time is wasted", quoteId = "q1")
+        val edited = QuoteItem("q1", "Free time is not wasted time", "A friend")
+
+        assertEquals(WidgetQuote("Free time is not wasted time", "A friend"), WidgetContent.motivationQuote(choice, edited))
+        assertEquals(WidgetQuote("Free time is wasted"), WidgetContent.motivationQuote(choice, edited.copy(deleted = true)))
+        assertEquals(WidgetQuote("Free time is wasted"), WidgetContent.motivationQuote(choice, null))
+        assertEquals(WidgetQuote("Free time is wasted"), WidgetContent.motivationQuote(choice, edited.copy(id = "q2")))
+        // A setup from before quotes has only its words.
+        assertEquals(WidgetQuote("Keep going"), WidgetContent.motivationQuote(MotivationChoice(MotivationMode.TEXT, " Keep going "), null))
+        assertEquals(null, WidgetContent.motivationQuote(MotivationChoice(MotivationMode.TEXT, "  "), null))
+    }
+
+    @Test
     fun `the motivation widget has no lines when the horizon has no goals`() {
         goals.add(GoalDraft("Three runs", GoalHorizon.WEEK, GoalRules.periodStart(GoalHorizon.WEEK, today)))
 
@@ -214,14 +229,36 @@ class WidgetContentTest {
         assertEquals(2, WidgetContent.habitColumns(13, width = 250f, height = 400f))
         // Taller, the same habits fit one column again.
         assertEquals(1, WidgetContent.habitColumns(8, width = 250f, height = 300f))
-        // Too narrow for two tiles: one column that scrolls.
+        // Too narrow for two tiles: one column.
         assertEquals(1, WidgetContent.habitColumns(12, width = 180f, height = 180f))
         // A widget too short for even one row still counts one, so two habits go side by side.
         assertEquals(2, WidgetContent.habitColumns(2, width = 300f, height = 40f))
     }
 
     @Test
-    fun `the Habits widget takes every habit on Today, since it scrolls`() {
+    fun `the Habits widget shows every habit that fits and counts the rest`() {
+        // 180 dp tall: 128 dp of rows is four 28 dp rows.
+        assertEquals(WidgetContent.HabitFit(columns = 1, shown = 4, hidden = 0), WidgetContent.habitFit(4, 180f, 180f))
+        // Five do not fit one narrow column, so the line takes a row's room and three are shown.
+        assertEquals(WidgetContent.HabitFit(columns = 1, shown = 3, hidden = 2), WidgetContent.habitFit(5, 180f, 180f))
+        // A wide widget puts eight in two columns of four.
+        assertEquals(WidgetContent.HabitFit(columns = 2, shown = 8, hidden = 0), WidgetContent.habitFit(8, 250f, 180f))
+        assertEquals(WidgetContent.HabitFit(columns = 2, shown = 6, hidden = 3), WidgetContent.habitFit(9, 250f, 180f))
+        // A widget too short for a row still shows one habit.
+        assertEquals(WidgetContent.HabitFit(columns = 1, shown = 1, hidden = 2), WidgetContent.habitFit(3, 180f, 40f))
+        assertEquals(WidgetContent.HabitFit(columns = 1, shown = 0, hidden = 0), WidgetContent.habitFit(0, 180f, 180f))
+    }
+
+    @Test
+    fun `a tall Habits widget stacks no more rows than Glance draws`() {
+        // 700 dp holds 23 rows, but Glance keeps only ten children of a column.
+        val fit = WidgetContent.habitFit(40, 250f, 700f)
+        assertEquals(WidgetContent.HabitFit(columns = 2, shown = 18, hidden = 22), fit)
+        assertEquals(WidgetContent.HabitFit(columns = 1, shown = 10, hidden = 0), WidgetContent.habitFit(10, 180f, 700f))
+    }
+
+    @Test
+    fun `the Habits widget reads every habit on Today`() {
         repeat(WidgetContent.ROWS + 4) { index -> habits.add(HabitDraft("Habit $index", today.minusDays(3))) }
 
         assertEquals(WidgetContent.ROWS + 4, WidgetContent.habits(habits.read(), today).size)

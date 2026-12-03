@@ -104,6 +104,9 @@ round sends the whole thread and every tool's declaration again. So the chat kee
   line too. The system prompt says to pass the owner's words as the line, and to ask for a want's
   reason when it has none.
 - `assistant_test.ts` keeps every round's declarations under 16,000 characters (about 15,990 now).
+  That leaves no room for the quotes: `add_quote` alone would add about 430 characters, so the chat
+  offers none of `get_quotes`, `add_quote` or `update_quote` until something else is made smaller, and
+  never `delete_quote`. The connector has all four.
 - The system prompt names the owner's areas, tags and active projects, so the model doesn't spend a
   round looking them up.
 - Thinking is set to minimal: choosing a planner tool needs little of it, and it was most of a

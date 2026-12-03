@@ -11,6 +11,7 @@ import com.goalmaker.app.application.planning.TallyList
 import com.goalmaker.app.application.planning.TaskList
 import com.goalmaker.app.application.planning.LifeGoalList
 import com.goalmaker.app.application.planning.LifeGoalRules
+import com.goalmaker.app.application.planning.QuoteList
 import com.goalmaker.app.application.planning.WantList
 import com.goalmaker.app.application.settings.SettingsStore
 import com.goalmaker.app.domain.navigation.DeviceKind
@@ -40,6 +41,7 @@ class PlacesViewModel(
     reviews: ReviewList,
     wants: WantList,
     lifeGoals: LifeGoalList,
+    quotes: QuoteList,
     tally: TallyList,
     private val tallyCategories: List<TallyCategory>,
     private val settings: SettingsStore,
@@ -65,11 +67,11 @@ class PlacesViewModel(
 
     private val digest = combine(
         combine(tasks.watchAll().flowOn(io), habits.watch().flowOn(io), ::Pair),
-        combine(goals.watch().flowOn(io), lifeGoals.watch().flowOn(io), ::Pair),
+        combine(goals.watch().flowOn(io), lifeGoals.watch().flowOn(io), quotes.watch().flowOn(io), ::Triple),
         combine(reviews.watch().flowOn(io), wants.watch().flowOn(io), tallyDays, ::Triple),
         settings.dayStartHour,
         minutes,
-    ) { (taskList, habitData), (goalData, lifeGoalList), (reviewList, wantList, tallyData), startHour, _ ->
+    ) { (taskList, habitData), (goalData, lifeGoalList, quoteList), (reviewList, wantList, tallyData), startHour, _ ->
         val (goalList, entries) = goalData
         val today = PlanningDay.of(clock(), startHour)
         val (rows, own) = tallyData
@@ -77,6 +79,7 @@ class PlacesViewModel(
         PlacesBoard.build(taskList, habitData, goalList, entries, reviewList, today, wantList).copy(
             tallyToday = tallyToday.slices,
             lifeGoalsOpen = lifeGoalList.count { it.status == LifeGoalRules.OPEN },
+            quotes = quoteList.size,
         )
     }
 

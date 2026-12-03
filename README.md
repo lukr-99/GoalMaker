@@ -57,6 +57,9 @@ says otherwise:
   pictures, a why reminder now and then and a picture widget ([docs/life-goals.md](docs/life-goals.md)).
 - **Calendar events (M10):** trips and holidays as bars across their days, "day 2 of 4" on Today, and
   adding from the calendar's bottom bar on one day or several ([docs/calendar.md](docs/calendar.md)).
+- **Quotes (M11):** the owner's own motivational quotes in one synced list on both apps, picked by
+  the Motivation widget, with the words the widgets already had copied in so an update never loses
+  them ([docs/quotes.md](docs/quotes.md)).
 - **About:** a page from Settings with who made GoalMaker, links for feedback and bug reports, what
   the app keeps and where, and the credits ([docs/about.md](docs/about.md)).
 
@@ -110,7 +113,7 @@ roots, data flow and delivery. Decisions are recorded in [docs/adr/](docs/adr/).
 ## Data safety
 
 - **Source of truth:** the Supabase project (ADR 0002): profiles, areas, tags, tasks, steps,
-  reminders, goals, habits, projects, wants, Tally totals, life goals, events and the activity log,
+  reminders, goals, habits, projects, wants, Tally totals, life goals, events, quotes and the activity log,
   each row visible only to its owner. Deleted rows stay as
   tombstones for 90 days so every device learns about them, then a nightly job purges them.
 - **Device replicas:** each app keeps a SQLite copy with an outbox of unsent changes (one file per

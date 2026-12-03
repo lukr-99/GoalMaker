@@ -13,6 +13,9 @@ public enum AppPage
     Activity,
     Goals,
     LifeGoals,
+
+    /// <summary>The owner's quotes (docs/quotes.md).</summary>
+    Quotes,
     Habits,
     Reviews,
     Stats,

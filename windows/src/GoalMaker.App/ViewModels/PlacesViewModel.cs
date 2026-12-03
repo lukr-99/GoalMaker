@@ -96,6 +96,7 @@ public sealed partial class PlacesViewModel : ObservableObject
         PlaceRules.Habits => "Nav.Habits",
         PlaceRules.Goals => "Nav.Goals",
         PlaceRules.LifeGoals => "Nav.LifeGoals",
+        PlaceRules.Quotes => "Nav.Quotes",
         PlaceRules.Projects => "Nav.Projects",
         PlaceRules.Reviews => "Nav.Reviews",
         PlaceRules.Stats => "Nav.Stats",

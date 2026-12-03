@@ -67,6 +67,7 @@ import * as format from "./format.ts";
 import { digestTools } from "./digestTools.ts";
 import { eventTools } from "./eventTools.ts";
 import { lifeGoalTools } from "./lifeGoalTools.ts";
+import { quoteTools } from "./quoteTools.ts";
 import { tallyTools } from "./tallyTools.ts";
 import { wantTools } from "./wantTools.ts";
 
@@ -269,7 +270,8 @@ function areaText(area: Area): string {
 function changeText(change: Change): string {
   const who = change.actor === "claude" ? "Claude" : change.actor === "system" ? "GoalMaker" : "the owner";
   const way = change.via === "chat" ? " through the chat" : "";
-  const what = change.label === null ? change.entity : `${change.entity} "${change.label}"`;
+  // A quote's words may hold line breaks; one change stays on one line.
+  const what = change.label === null ? change.entity : `${change.entity} "${change.label.replace(/\s+/g, " ")}"`;
   const undone = change.undone ? " · undone" : "";
   // The row is named as well as the change: without it there is no telling which task a line is about,
   // and undoing the latest change of the wrong row is a quiet way to lose work.
@@ -2090,6 +2092,7 @@ export const tools: Tool[] = [
   ...wantTools,
   ...lifeGoalTools,
   ...eventTools,
+  ...quoteTools,
   ...digestTools,
   ...tallyTools,
 ];

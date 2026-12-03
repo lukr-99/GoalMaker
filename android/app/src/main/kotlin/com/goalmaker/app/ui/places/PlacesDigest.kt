@@ -20,6 +20,8 @@ data class PlacesDigest(
     val wantsReady: Int = 0,
     val wantsCooling: Int = 0,
     val lifeGoalsOpen: Int = 0,
+    /** How many quotes the owner keeps. */
+    val quotes: Int = 0,
     /** Today's Tally minutes by category, most first, on every device. */
     val tallyToday: List<TallySlice> = emptyList(),
     val doneThisWeek: Int = 0,

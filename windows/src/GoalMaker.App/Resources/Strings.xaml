@@ -191,6 +191,7 @@
     <sys:String x:Key="Activity.LifeGoal">the life goal “{0}”</sys:String>
     <sys:String x:Key="Activity.LifeGoalPicture">a life goal picture</sys:String>
     <sys:String x:Key="Activity.Event">the event “{0}”</sys:String>
+    <sys:String x:Key="Activity.Quote">the quote “{0}”</sys:String>
     <sys:String x:Key="Activity.WantCooldowns">the want cooldowns</sys:String>
     <sys:String x:Key="Activity.TallyCategory">the Tally category “{0}”</sys:String>
     <sys:String x:Key="Activity.TallyRule">a Tally rule</sys:String>
@@ -1295,6 +1296,27 @@
     <sys:String x:Key="Settings.WhyWeekly">Weekly</sys:String>
     <sys:String x:Key="Settings.WhyEvery3Days">Every 3 days</sys:String>
     <sys:String x:Key="Settings.WhyDaily">Daily</sys:String>
+    <!-- Quotes (docs/quotes.md, M11-03) -->
+    <sys:String x:Key="Nav.Quotes">Quotes</sys:String>
+    <sys:String x:Key="Quotes.Title">Quotes</sys:String>
+    <sys:String x:Key="Quotes.Empty">Keep the words that motivate you here. Click New quote, or press Ctrl N, to add one. The Motivation widget on your phone can show it.</sys:String>
+    <sys:String x:Key="Quotes.Add">New quote</sys:String>
+    <sys:String x:Key="Quotes.EditTitle">Edit quote</sys:String>
+    <sys:String x:Key="Quotes.Words">Words</sys:String>
+    <sys:String x:Key="Quotes.WordsHint">Up to 400 characters. Line breaks stay.</sys:String>
+    <sys:String x:Key="Quotes.Author">Author</sys:String>
+    <sys:String x:Key="Quotes.AuthorHint">Who said it or where it is from, if you like.</sys:String>
+    <sys:String x:Key="Quotes.Save">Save</sys:String>
+    <sys:String x:Key="Quotes.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Quotes.CardHelp">Enter edits it. The menu key has the rest.</sys:String>
+    <sys:String x:Key="Quotes.Menu">More for {0}</sys:String>
+    <sys:String x:Key="Quotes.Edit">Edit</sys:String>
+    <sys:String x:Key="Quotes.MoveUp">Move up</sys:String>
+    <sys:String x:Key="Quotes.MoveDown">Move down</sys:String>
+    <sys:String x:Key="Quotes.Delete">Delete</sys:String>
+    <sys:String x:Key="Quotes.DeleteQuestion">Delete this quote?</sys:String>
+    <sys:String x:Key="Quotes.DeletedMessage">Quote deleted</sys:String>
+    <sys:String x:Key="Quotes.ByClaude">by Claude</sys:String>
     <!-- Tally (docs/tally.md, M8-13) -->
     <sys:String x:Key="Nav.Tally">Tally</sys:String>
     <sys:String x:Key="Tally.Title">Tally</sys:String>
@@ -1425,6 +1447,9 @@
     <sys:String x:Key="Places.LifeGoal">{0} life goal</sys:String>
     <sys:String x:Key="Places.LifeGoals">{0} life goals</sys:String>
     <sys:String x:Key="Places.LifeGoalsNone">What do you want in life?</sys:String>
+    <sys:String x:Key="Places.Quote">{0} quote</sys:String>
+    <sys:String x:Key="Places.Quotes">{0} quotes</sys:String>
+    <sys:String x:Key="Places.QuotesNone">Words that keep you going</sys:String>
     <sys:String x:Key="Places.FocusLine">{0} on the board</sys:String>
     <sys:String x:Key="Places.TasksLine">{0} open</sys:String>
     <sys:String x:Key="AllTasks.Title">All tasks</sys:String>

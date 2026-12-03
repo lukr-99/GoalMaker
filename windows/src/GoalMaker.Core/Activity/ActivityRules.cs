@@ -13,6 +13,7 @@ public static class ActivityRules
             "tasks" or "task_steps" or "goals" or "wants" or "life_goals" or "events" => Text(after, "title"),
             "areas" or "tags" or "habits" or "tally_categories" => Text(after, "name"),
             "tally_rules" => Text(after, "pattern"),
+            "quotes" => Text(after, "text"),
             _ => null,
         };
         var change = (action, entity) switch

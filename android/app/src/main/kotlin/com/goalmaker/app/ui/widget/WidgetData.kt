@@ -13,6 +13,7 @@ object WidgetData {
     /** The replica tables the widgets read; a change to any of them draws the widgets again. */
     val TABLES = listOf(
         "tasks", "habits", "habit_checkins", "habit_pauses", "goals", "goal_entries", "projects", "life_goals", "life_goal_pictures",
+        "quotes",
     )
 
     fun today(context: Context): List<WidgetTask> {
@@ -33,6 +34,12 @@ object WidgetData {
     fun goalLines(context: Context, horizon: GoalHorizon): List<String> {
         val graph = (context.applicationContext as GoalMakerApplication).graph
         return WidgetContent.goalLines(graph.goals.all(), horizon, day(context))
+    }
+
+    /** What a Motivation widget in Quote mode draws: its quote as the replica has it now, or its copy. */
+    fun quote(context: Context, choice: MotivationChoice): WidgetQuote? {
+        val graph = (context.applicationContext as GoalMakerApplication).graph
+        return WidgetContent.motivationQuote(choice, choice.quoteId?.let(graph.quotes::get))
     }
 
     fun goalsAllDone(context: Context, horizon: GoalHorizon): Boolean {

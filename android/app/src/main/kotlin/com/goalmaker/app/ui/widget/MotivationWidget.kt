@@ -34,10 +34,11 @@ import com.goalmaker.app.R
 import com.goalmaker.app.application.planning.GoalHorizon
 
 /**
- * The Motivation widget (docs/widgets.md): the owner's own words, or the goals of this week, month or
- * year as plain lines, in large calm type that shrinks to fit however the widget is sized. Each
- * widget keeps its own setup ([MotivationStore]). A tap opens Goals when it shows goals, and the
- * configure screen when it shows the owner's words, so they can change them.
+ * The Motivation widget (docs/widgets.md, docs/quotes.md): one of the owner's quotes with its author,
+ * or the goals of this week, month or year as plain lines, in large calm type that shrinks to fit
+ * however the widget is sized. Each widget keeps its own setup ([MotivationStore]); a quote's words
+ * and author come from the replica, or from the setup's copy when the quote is gone. A tap opens Goals
+ * when it shows goals, and the configure screen when it shows a quote, so the owner can pick another.
  */
 class MotivationWidget : GlanceAppWidget() {
     // The type size follows the widget's real size, so it needs to know it exactly.
@@ -48,13 +49,14 @@ class MotivationWidget : GlanceAppWidget() {
             WidgetFallback.load(context) {
                 val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
                 val choice = MotivationStore.of(context).read(widgetId)
+                val quote = if (choice.mode == MotivationMode.TEXT) WidgetData.quote(context, choice) else null
                 val lines = if (choice.mode == MotivationMode.GOALS) {
                     WidgetData.goalLines(context, choice.horizon)
                 } else {
-                    choice.text.lines().map(String::trim).filter(String::isNotEmpty)
+                    quote?.text.orEmpty().lines().map(String::trim).filter(String::isNotEmpty)
                 }
                 val allDone = choice.mode == MotivationMode.GOALS && WidgetData.goalsAllDone(context, choice.horizon)
-                Shown(WidgetSkin.of(context), widgetId, choice, lines, allDone)
+                Shown(WidgetSkin.of(context), widgetId, choice, lines, allDone, quote?.author)
             }
         }
         val first = read()
@@ -66,7 +68,7 @@ class MotivationWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(context: Context, shown: Shown) {
-        val (skin, widgetId, choice, lines, allDone) = shown
+        val (skin, widgetId, choice, lines, allDone, author) = shown
         val goals = choice.mode == MotivationMode.GOALS
         val header = if (goals) context.getString(headerOf(choice.horizon)) else null
         val empty = when {
@@ -83,10 +85,12 @@ class MotivationWidget : GlanceAppWidget() {
         val size = LocalSize.current
         val headerSpace = if (header != null) HEADER_DP else 0f
         val words = if (empty != null) listOf(empty) else lines
+        val byline = author?.takeIf { empty == null }
+        val authorSpace = if (byline != null) AUTHOR_DP else 0f
         val fontSize = MotivationFit.size(
             words,
             widthDp = size.width.value - 2 * PADDING_DP,
-            heightDp = size.height.value - 2 * PADDING_DP - headerSpace,
+            heightDp = size.height.value - 2 * PADDING_DP - headerSpace - authorSpace,
         )
         Column(
             verticalAlignment = Alignment.CenterVertically,
@@ -117,6 +121,19 @@ class MotivationWidget : GlanceAppWidget() {
                     textAlign = if (goals) TextAlign.Start else TextAlign.Center,
                 ),
             )
+            if (byline != null) {
+                Spacer(GlanceModifier.height(6.dp))
+                Text(
+                    byline,
+                    maxLines = 1,
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    style = TextStyle(
+                        color = ColorProvider(Color(skin.textMuted)),
+                        fontSize = AUTHOR_SP.sp,
+                        textAlign = TextAlign.Center,
+                    ),
+                )
+            }
         }
     }
 
@@ -125,6 +142,10 @@ class MotivationWidget : GlanceAppWidget() {
 
         // The header line and the gap under it.
         private const val HEADER_DP = 26f
+
+        // The author's line under a quote and the gap above it, and the author's type size.
+        private const val AUTHOR_DP = 26f
+        private const val AUTHOR_SP = 14f
 
         fun headerOf(horizon: GoalHorizon): Int = when (horizon) {
             GoalHorizon.YEAR -> R.string.widget_motivation_year
@@ -156,5 +177,7 @@ class MotivationWidget : GlanceAppWidget() {
         val lines: List<String>,
         /** The goals mode's horizon has goals and all of them are done, so it says that rather than "none". */
         val allDone: Boolean = false,
+        /** Who said the quote, drawn under its words. */
+        val author: String? = null,
     )
 }

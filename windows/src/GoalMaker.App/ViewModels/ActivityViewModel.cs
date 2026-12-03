@@ -160,6 +160,7 @@ public sealed partial class ActivityViewModel : ObservableObject
             "life_goals" => strings.Get("Activity.LifeGoal", subject),
             "life_goal_pictures" => strings.Get("Activity.LifeGoalPicture"),
             "events" => strings.Get("Activity.Event", subject),
+            "quotes" => strings.Get("Activity.Quote", QuoteText.Short(subject)),
             "tally_categories" => strings.Get("Activity.TallyCategory", subject),
             "tally_rules" => strings.Get("Activity.TallyRule"),
             _ => entry.Entity,

@@ -1516,6 +1516,100 @@ Deno.test({
         assertEquals((await rowOf(tripId)).deleted, false, "undo brings the event back");
       });
 
+      await t.step("quotes are added, listed, edited, deleted and undone through the connector", async () => {
+        await sql`update public.connector_links set window_calls = 0 where owner_id = ${OWNER} and revoked_at is null`;
+        const quoteOf = (text: string) => /\(quote id ([0-9a-f-]{36})\)/.exec(text)![1];
+        const rowOf = async (id: string) =>
+          (await sql`
+            select text, author, position, made_by, deleted_at is not null as deleted
+            from public.quotes where id = ${id}`)[0];
+        const tools = (await client.call("tools/list")).tools.map((tool: Json) => tool.name);
+        for (const name of ["get_quotes", "add_quote", "update_quote", "delete_quote"]) {
+          assert(tools.includes(name), `${name} in ${tools}`);
+        }
+
+        const free = await client.tool("add_quote", {
+          text: "  Free time is not wasted time \n",
+          author: " A friend ",
+        });
+        assert(!free.isError, free.text);
+        const freeId = quoteOf(free.text);
+        assertEquals(await rowOf(freeId), {
+          text: "Free time is not wasted time",
+          author: "A friend",
+          position: 0,
+          made_by: "claude",
+          deleted: false,
+        });
+        const going = await client.tool("add_quote", { text: "Keep going\nOne step at a time", author: "  " });
+        assert(!going.isError, going.text);
+        const goingId = quoteOf(going.text);
+        assertEquals(await rowOf(goingId), {
+          text: "Keep going\nOne step at a time",
+          author: null,
+          position: 1,
+          made_by: "claude",
+          deleted: false,
+        });
+        const [log] = await sql`
+          select actor from public.activity_log
+          where entity = 'quotes' and entity_id = ${freeId} and action = 'create'`;
+        assertEquals(log.actor, "claude");
+
+        const blank = await client.tool("add_quote", { text: " \n " });
+        assert(blank.isError, blank.text);
+        assertStringIncludes(blank.text, "blank");
+        const long = await client.tool("add_quote", { text: "a".repeat(404) });
+        assert(!long.isError, long.text);
+        const longId = quoteOf(long.text);
+        assertEquals((await rowOf(longId)).text, "a".repeat(400));
+
+        // A stranger's quote never shows and cannot be changed.
+        const strangers = crypto.randomUUID();
+        await sql`
+          insert into public.quotes (id, owner_id, text, made_by)
+          values (${strangers}, ${STRANGER}, ${"The stranger's words"}, ${"owner"})`;
+        const listed = await client.tool("get_quotes");
+        assert(!listed.isError, listed.text);
+        const ids = [...listed.text.matchAll(/\(quote id ([0-9a-f-]{36})\)/g)].map((match) => match[1]);
+        assertEquals(ids, [freeId, goingId, longId]);
+        assertStringIncludes(
+          listed.text,
+          `- "Free time is not wasted time" · A friend · by Claude (quote id ${freeId})`,
+        );
+        assert(!listed.text.includes("stranger"), listed.text);
+        const theirs = await client.tool("update_quote", { id: strangers, text: "Mine now" });
+        assert(theirs.isError, theirs.text);
+        assertEquals(
+          (await sql`select text from public.quotes where id = ${strangers}`)[0].text,
+          "The stranger's words",
+        );
+
+        const edited = await client.tool("update_quote", { id: freeId, text: "Rest is part of the work", author: "" });
+        assert(!edited.isError, edited.text);
+        assertEquals(
+          [(await rowOf(freeId)).text, (await rowOf(freeId)).author],
+          ["Rest is part of the work", null],
+        );
+        const blanked = await client.tool("update_quote", { id: freeId, text: "  " });
+        assert(blanked.isError, blanked.text);
+        const nothing = await client.tool("update_quote", { id: freeId });
+        assert(nothing.isError, nothing.text);
+
+        const deleted = await client.tool("delete_quote", { id: goingId });
+        assert(!deleted.isError, deleted.text);
+        assertStringIncludes(deleted.text, 'Deleted the quote "Keep going One step at a time"');
+        assertEquals((await rowOf(goingId)).deleted, true);
+        assert(!(await client.tool("get_quotes")).text.includes(goingId), "a deleted quote is not listed");
+        const history = await client.tool("get_activity", { limit: 10 });
+        const change = history.text.split("\n").find((line) => line.startsWith("- delete") && line.includes(goingId));
+        assert(change !== undefined, history.text);
+        assertStringIncludes(change, 'quotes "Keep going One step at a time"');
+        const undone = await client.tool("undo_change", { id: /\(change id ([0-9]+)/.exec(change)![1] });
+        assert(!undone.isError, undone.text);
+        assertEquals((await rowOf(goingId)).deleted, false, "undo brings the quote back");
+      });
+
       await t.step("the 121st call in a minute is refused", async () => {
         await sql`
           update public.connector_links set window_started_at = now(), window_calls = 120

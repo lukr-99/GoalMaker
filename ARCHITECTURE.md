@@ -49,11 +49,13 @@ composition root creates everything
   `ReleaseChannel`, `SignatureVerifier` and `UpdateInstaller` seams, `settings/SettingsStore`,
   `sync/` (`Replica` and `RemoteTables` ports, `SyncEngine`, `SyncCoordinator`),
   `planning/`: the lists that read and write the replica (`TaskList`, `StepList`, `GoalList`,
-  `HabitList`, `ReviewList`, `ProjectList`, `ReminderList`, `RitualRunList`, `LifeGoalList`, `EventList`) and the
+  `HabitList`, `ReviewList`, `ProjectList`, `ReminderList`, `RitualRunList`, `LifeGoalList`, `EventList`,
+  `QuoteList`) and the
   rules beside them (`ListRules`, `PlanRules`, `ArchiveRules`, `GoalRules`, `HabitRules`,
   `ReviewRules`, `ReviewLookBack`, `StatsRules`, `ProjectRules`, `CalendarRules`, `ReminderRules`,
-  `LifeGoalRules`, `WhyReminder`, `EventRules`),
-  `assistant/` (the `AssistantClient` port for the quick chat and its replies), `composer/`
+  `LifeGoalRules`, `WhyReminder`, `EventRules`, `QuoteRules`),
+  `motivation/` (`MotivationQuotes`, which turns the Motivation widgets' own words into quotes, over
+  the `MotivationSetups` port), `assistant/` (the `AssistantClient` port for the quick chat and its replies), `composer/`
   (`QuickAddLines`: what the bottom bar reads from a want, habit or goal line).
 - `data/`: `SupabaseAuthGateway`, `GitHubReleaseChannel`, `EcdsaSignatureVerifier`,
   `ApkInstallerLauncher` (FileProvider), `SharedPreferencesSettingsStore`, `replica/`
@@ -69,7 +71,8 @@ composition root creates everything
   `chat/` (the quick chat's switch and thread in the composer),
   `plan/`, `task/`, `goals/`, `habits/`, `review/`, `stats/`, `projects/`, `calendar/`, `archive/`,
   `activity/`, `areas/`, `connector/`, `settings/`, `share/` (the sheet a share from another app
-  opens), `widget/` (the Glance home screen widgets and the Motivation widget's configure screen),
+  opens), `widget/` (the Glance home screen widgets, the Motivation widget's configure screen and
+  its `MotivationStore`), `quotes/` (the Quotes place),
   `nav/` (Navigation 3 back stack).
 - `composition/AppGraph` is the composition root, owned by `GoalMakerApplication`, which also hands
   WorkManager a worker factory wired to it.
