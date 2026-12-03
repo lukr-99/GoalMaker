@@ -49,19 +49,32 @@ rings take the size the widget is given. A tap opens the Goals place.
 
 ## Motivation
 
-The owner's own words ("Free time is not wasted time"), or their goals for this week, this month or
-this year as plain written lines, in large calm type. Only open goals are listed: a goal marked done
-or dropped leaves the widget, so it shows what is still to reach. When every goal of that period is
-done, it says so instead of "No goals here yet". The type follows the theme's headings (Track
-slants it) and shrinks to fit however the widget is sized (`MotivationFit`): a short phrase fills
-it and a long list still shows.
+One of the owner's [quotes](quotes.md) ("Free time is not wasted time") with its author under it, or
+their goals for this week, this month or this year as plain written lines, in large calm type. Only
+open goals are listed: a goal marked done or dropped leaves the widget, so it shows what is still to
+reach. When every goal of that period is done, it says so instead of "No goals here yet". The type
+follows the theme's headings (Track slants it) and shrinks to fit however the widget is sized
+(`MotivationFit`): a short phrase fills it and a long list still shows.
 
-Placing the widget opens its configure screen, which picks the words or the goals; a long press on
-the widget opens it again. What is picked is kept for that one widget, on this phone only
-(`MotivationStore`, keyed by the widget's id), and goes when the widget is removed. Several
-Motivation widgets can each show something else. The goals are read from the replica each time the
-widget is drawn, so a new goal turns up with the next sync. A tap opens Goals when the widget shows
-goals, and the configure screen when it shows the owner's words, so they can change them.
+Placing the widget opens its configure screen, which shows **Quote** or **Goals**; a long press on the
+widget opens it again. Quote lists the saved quotes to pick one, and has a New quote field: words typed
+there are added to the Quotes list on Save (or point at a quote with the same words), so they are never
+kept only in the widget. Signed out, the widget keeps the typed words as its copy until the next
+sign-in copies them.
+
+What is picked is kept for that one widget, on this phone only (`MotivationStore`, keyed by the
+widget's id): the mode, the goals' period, the picked quote's id and a copy of its words. The quote
+mode keeps the stored id `text` from when it showed the owner's own words, so older setups read back.
+The widget draws the quote's current words and author from the replica, so an edit on the PC reaches it
+with the next sync; when the quote is gone (deleted, or the phone signed out), it draws the copy. The
+goals are read from the replica each time the widget is drawn, so a new goal turns up with the next
+sync. Several Motivation widgets can each show something else. A tap opens Goals when the widget shows
+goals, and the configure screen when it shows a quote, so the owner can pick another.
+
+Removing a widget forgets its setup, but no longer its words: they are a quote by then. Words a widget
+kept before quotes are copied into the Quotes list once, at the first start signed in
+(`MotivationQuotes.copyOld`, [quotes](quotes.md#keeping-the-words-the-widgets-already-had)), and the
+widget is drawn again.
 
 The configure screen only edits what that widget shows, so it is not behind the app lock, like the
 widgets themselves ([sign-in](sign-in.md)).

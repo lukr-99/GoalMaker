@@ -1,6 +1,6 @@
 # M11-02: Quotes on the phone
 
-**Status:** in progress · **Milestone:** M11 · **Needs:** M11-01
+**Status:** built, waiting for review · **Milestone:** M11 · **Needs:** M11-01
 
 ## Scope
 - The Quotes place after Life goals, in Places and pinnable: cards with the words and the author, a
@@ -23,3 +23,19 @@
 ## Check
 - Emulator: place a Motivation widget with words on 1.18, update to this build, open Quotes and see
   the words there; the widget still shows them. Then `android/tools/check-widgets.ps1`.
+
+## Result
+
+2026-12-03.
+
+- `QuoteRules` (clean, order, same, and a cut that never splits a two-part character), `QuoteList`, and
+  the Quotes place under `ui/quotes/`: cards, the form, Edit, Move up, Move down, Delete that asks
+  first with Undo, an empty state, and a Places tile.
+- The widget: Quote or Goals, a list of saved quotes to pick from and a New quote field; the setup keeps
+  the quote id (`<id>.quote`) and a copy of the words; the widget draws the live quote with its author,
+  or the copy. `quotes` is in `WidgetData.TABLES`, so an edit on the PC redraws it.
+- `MotivationQuotes.copyOld` over the `MotivationSetups` port, run from `AppGraph` at start and after
+  sign-in, after one sync. A removed widget whose words are not a quote yet keeps its setup until they
+  are.
+- **Checked:** 929 unit tests and lint pass on Linux. **Not checked:** the emulator steps; no emulator
+  with acceleration here.

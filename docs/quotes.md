@@ -65,11 +65,16 @@ widget's setup on the phone. For each one in Quote mode with words but no quote 
 2. otherwise the words are added as a new quote, made by the owner;
 3. the widget's setup gets that quote's id, and keeps its copy of the words.
 
-It runs again at every start and after every sign-in, and does nothing once each widget has a quote
-id, so a phone signed out at the update copies the words when it signs in. The widget's own setup is
-never removed by the copy: if anything fails, the words are still where they were.
+Before matching, the phone syncs once, so a quote already made on the PC is found rather than added
+again; offline it copies anyway, as the new quotes wait safely in the outbox. Words typed in the
+configure screen that match a quote point at it too.
 
-Removing a widget still forgets its setup, but no longer its words: they are a quote by then.
+It runs at every start and after every sign-in, and does nothing once each widget has a quote id, so a
+phone signed out at the update copies the words when it signs in. The widget's own setup is never
+removed by the copy: if anything fails, the words are still where they were.
+
+Removing a widget forgets its setup, as its words are a quote by then. If they are not yet (the phone
+was signed out), the setup stays until the copy has made them one.
 
 ## Claude
 

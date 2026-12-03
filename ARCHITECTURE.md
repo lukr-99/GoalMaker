@@ -54,7 +54,8 @@ composition root creates everything
   rules beside them (`ListRules`, `PlanRules`, `ArchiveRules`, `GoalRules`, `HabitRules`,
   `ReviewRules`, `ReviewLookBack`, `StatsRules`, `ProjectRules`, `CalendarRules`, `ReminderRules`,
   `LifeGoalRules`, `WhyReminder`, `EventRules`, `QuoteRules`),
-  `assistant/` (the `AssistantClient` port for the quick chat and its replies), `composer/`
+  `motivation/` (`MotivationQuotes`, which turns the Motivation widgets' own words into quotes, over
+  the `MotivationSetups` port), `assistant/` (the `AssistantClient` port for the quick chat and its replies), `composer/`
   (`QuickAddLines`: what the bottom bar reads from a want, habit or goal line).
 - `data/`: `SupabaseAuthGateway`, `GitHubReleaseChannel`, `EcdsaSignatureVerifier`,
   `ApkInstallerLauncher` (FileProvider), `SharedPreferencesSettingsStore`, `replica/`
@@ -71,7 +72,7 @@ composition root creates everything
   `plan/`, `task/`, `goals/`, `habits/`, `review/`, `stats/`, `projects/`, `calendar/`, `archive/`,
   `activity/`, `areas/`, `connector/`, `settings/`, `share/` (the sheet a share from another app
   opens), `widget/` (the Glance home screen widgets, the Motivation widget's configure screen and
-  `MotivationQuotes`, which copies the widgets' old words into quotes once), `quotes/`,
+  its `MotivationStore`), `quotes/` (the Quotes place),
   `nav/` (Navigation 3 back stack).
 - `composition/AppGraph` is the composition root, owned by `GoalMakerApplication`, which also hands
   WorkManager a worker factory wired to it.
