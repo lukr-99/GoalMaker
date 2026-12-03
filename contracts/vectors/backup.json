@@ -28,7 +28,8 @@
     "tally_days",
     "life_goals",
     "life_goal_pictures",
-    "events"
+    "events",
+    "quotes"
   ],
   "checks": [
     {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "What an activity log entry did, for the Activity screens (docs/activity.md). Input: the entity (table), the action the server logged (create, update, delete, restore) and the before and after rows (only the columns that matter are listed). Output 'change': create is added, delete is deleted, restore is restored; an update is the first that applies of: tasks: completed (status to done), dropped (status to dropped), reopened (status from done or dropped to open), moved (planned_date changed; 'day' is the new date, null for none), renamed (title changed); goals: completed, dropped and reopened the same way, renamed (title changed); areas: archived (archived_at set), unarchived (archived_at cleared), renamed (name changed); tags: renamed; task_steps: checked (done to true), unchecked (done to false), renamed; reminders: handled (state to done or dismissed), snoozed (state to snoozed); habits: archived (archived_at set), unarchived (archived_at cleared), renamed (name changed); habit_checkins: skipped (skipped true), checked (value 1 or more), unchecked (value below 1); habit_pauses: resumed (ends_on set), paused (a create, and otherwise); wants: bought (decision to bought), dropped (decision to dropped), reopened (decision cleared), renamed (title changed); life_goals: achieved (status to achieved), dropped (status to dropped), reopened (status to open), renamed (title changed); events: moved (starts_on or ends_on changed; 'day' is the new starts_on), renamed (title changed); otherwise edited. 'subject' is the row's title (tasks, task_steps, goals, wants, life_goals, events), name (areas, tags, habits, tally_categories) or pattern (tally_rules) from 'after', else null.",
+  "description": "What an activity log entry did, for the Activity screens (docs/activity.md). Input: the entity (table), the action the server logged (create, update, delete, restore) and the before and after rows (only the columns that matter are listed). Output 'change': create is added, delete is deleted, restore is restored; an update is the first that applies of: tasks: completed (status to done), dropped (status to dropped), reopened (status from done or dropped to open), moved (planned_date changed; 'day' is the new date, null for none), renamed (title changed); goals: completed, dropped and reopened the same way, renamed (title changed); areas: archived (archived_at set), unarchived (archived_at cleared), renamed (name changed); tags: renamed; task_steps: checked (done to true), unchecked (done to false), renamed; reminders: handled (state to done or dismissed), snoozed (state to snoozed); habits: archived (archived_at set), unarchived (archived_at cleared), renamed (name changed); habit_checkins: skipped (skipped true), checked (value 1 or more), unchecked (value below 1); habit_pauses: resumed (ends_on set), paused (a create, and otherwise); wants: bought (decision to bought), dropped (decision to dropped), reopened (decision cleared), renamed (title changed); life_goals: achieved (status to achieved), dropped (status to dropped), reopened (status to open), renamed (title changed); events: moved (starts_on or ends_on changed; 'day' is the new starts_on), renamed (title changed); otherwise edited. 'subject' is the row's title (tasks, task_steps, goals, wants, life_goals, events), text (quotes), name (areas, tags, habits, tally_categories) or pattern (tally_rules) from 'after', else null.",
   "cases": [
     {
       "name": "a new task is added",
@@ -973,6 +973,52 @@
       "expect": {
         "change": "deleted",
         "subject": "Prague"
+      }
+    },
+    {
+      "name": "a quote is added",
+      "entity": "quotes",
+      "action": "create",
+      "before": null,
+      "after": {
+        "text": "Free time is not wasted time",
+        "author": null
+      },
+      "expect": {
+        "change": "added",
+        "subject": "Free time is not wasted time"
+      }
+    },
+    {
+      "name": "a quote's words are edited",
+      "entity": "quotes",
+      "action": "update",
+      "before": {
+        "text": "Free time is wasted",
+        "author": null
+      },
+      "after": {
+        "text": "Free time is not wasted time",
+        "author": null
+      },
+      "expect": {
+        "change": "edited",
+        "subject": "Free time is not wasted time"
+      }
+    },
+    {
+      "name": "a quote is deleted",
+      "entity": "quotes",
+      "action": "delete",
+      "before": {
+        "text": "Free time is not wasted time"
+      },
+      "after": {
+        "text": "Free time is not wasted time"
+      },
+      "expect": {
+        "change": "deleted",
+        "subject": "Free time is not wasted time"
       }
     }
   ]

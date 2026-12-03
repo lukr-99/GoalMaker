@@ -1496,6 +1496,56 @@
           "required": false
         }
       ]
+    },
+    {
+      "name": "quotes",
+      "columns": [
+        {
+          "name": "id",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "owner_id",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "text",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "author",
+          "kind": "text",
+          "required": false
+        },
+        {
+          "name": "position",
+          "kind": "real",
+          "required": true
+        },
+        {
+          "name": "made_by",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "kind": "timestamp",
+          "required": true
+        },
+        {
+          "name": "updated_at",
+          "kind": "timestamp",
+          "required": true
+        },
+        {
+          "name": "deleted_at",
+          "kind": "timestamp",
+          "required": false
+        }
+      ]
     }
   ]
 }
