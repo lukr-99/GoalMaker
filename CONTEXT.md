@@ -168,6 +168,11 @@ The reason a life goal matters, written by the owner and shown by the why remind
 A notification now and then (weekly by default) that shows one open life goal with its why and
 picture.
 
+**Quote**:
+Words the owner keeps to motivate themselves, with an optional author; the Motivation widget shows
+one.
+_Avoid_: Saying, motto, own words (in copy, now that they are a list)
+
 **Tally**:
 Where the owner's time actually went on the phone and the PC, as daily minutes per category.
 _Avoid_: Screen time, tracking (in UI copy)

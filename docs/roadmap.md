@@ -155,6 +155,18 @@ calendar's bottom bar on one day or several ([docs/calendar.md](calendar.md), AD
 
 Shipped in 1.13.0 (2026-10-05).
 
+### M11: Quotes
+
+GM-125. The owner's own motivational quotes in one synced list, a Quotes place on both apps, the
+Motivation widget picking a quote, and the words the widgets already had copied into the list so an
+update never loses them ([docs/quotes.md](quotes.md), spec stories 124 to 127). Issues in
+`.scratch/m11-quotes/`.
+
+- **Data and rules (M11-01):** the `quotes` table, `quotes.json`, the lists on both apps.
+- **The phone (M11-02):** the Quotes place, the widget's picker and the one-time copy of its words.
+- **The PC (M11-03):** the Quotes page.
+- **The connector (M11-04):** `get_quotes`, `add_quote`, `update_quote`, `delete_quote`.
+
 ## After v1
 
 From M6's close-out (2026-09-28):

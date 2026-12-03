@@ -334,6 +334,17 @@ Story numbers continue from 99 (the list above repeats 88 once; those numbers st
 123. As the owner, I want Today to show the events going on and Claude to read and add events, so
      that a day and a review know where I am.
 
+### Quotes (M11, GM-125)
+
+124. As the owner, I want my own motivational quotes saved in one list on both apps, so that I can
+     read them again and never lose one.
+125. As the owner, I want to pick one of my saved quotes when I set up a Motivation widget, so that I
+     don't type the same words again.
+126. As the owner, I want the words my widgets already show to be kept when the app updates, so that
+     an update or a removed widget never loses them.
+127. As the owner, I want Claude to read and add quotes, so that a chat or something I watched can
+     end up in my list.
+
 ## Implementation Decisions
 
 ### Architecture
@@ -473,6 +484,14 @@ tried later. Not part of v1.
 - **Why reminder:** a device setting (off, weekly by default, every 3 days, daily). The moment and
   the life goal come from a hash of the period, so both devices agree without stored reminder rows.
 - **Widget:** Android only; one picture at a time, the next every 30 minutes.
+
+### Quotes (M11)
+
+- **Data ([docs/quotes.md](quotes.md)):** a synced `quotes` table (words, author, order, made by),
+  in the backup. The Motivation widget points at a quote and keeps a copy of its words for when the
+  quote is gone.
+- **The old widget words:** the phone copies every Motivation widget's own words into quotes once,
+  at start or sign-in, adding no repeats, and never removes the widget's own copy.
 
 ### Reviews content
 
