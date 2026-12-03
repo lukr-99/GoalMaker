@@ -18,6 +18,7 @@ public sealed class StartupOptionsTests
     [InlineData("areas", AppPage.Areas)]
     [InlineData("Archive", AppPage.Archive)]
     [InlineData("life-goals", AppPage.LifeGoals)]
+    [InlineData("quotes", AppPage.Quotes)]
     public void OpenShowsAPage(string page, AppPage expected) =>
         Assert.Equal(new StartupOptions(false, expected), StartupOptions.Parse(["--open", page]));
 

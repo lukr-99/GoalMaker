@@ -43,6 +43,7 @@ internal sealed class TestPlanner : IDisposable
         Wants = new WantList(replica, rows, () => { }, () => PlanningDay.Of(Time.GetLocalNow().DateTime, Settings.DayStartHour));
         LifeGoals = new LifeGoalList(replica, rows, () => { });
         Events = new EventList(replica, rows, () => { });
+        Quotes = new QuoteList(replica, rows, () => { });
         Tally = new TallyList(replica, rows, () => Settings.DeviceId, () => { });
     }
 
@@ -77,6 +78,8 @@ internal sealed class TestPlanner : IDisposable
     public LifeGoalList LifeGoals { get; }
 
     public EventList Events { get; }
+
+    public QuoteList Quotes { get; }
 
     public TallyList Tally { get; }
 

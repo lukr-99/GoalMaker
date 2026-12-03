@@ -1299,6 +1299,32 @@ public sealed class PageSnapshots
     });
 
     [Fact(Explicit = true)]
+    public void QuotesPage_() => OnUiThread(folder =>
+    {
+        using var planner = new TestPlanner();
+        var strings = new ResourceStrings(Application.Current);
+        using var theme = Theme(planner);
+        var empty = new QuotesViewModel(planner.Quotes, strings, planner.Time, action => action());
+        Save(new QuotesPage(empty), folder, "quotes-empty", new Size(852, 500));
+
+        planner.Quotes.Add(new QuoteDraft("Free time is not wasted time", "A friend"));
+        planner.Quotes.Add(new QuoteDraft("You do not rise to the level of your goals.\nYou fall to the level of your systems.", "James Clear"));
+        var steps = planner.Quotes.Add(new QuoteDraft("Small steps, every day"))!;
+        // Claude added the last one through the connector.
+        var row = planner.Replica.Get("quotes", steps.Id)!;
+        row["made_by"] = ProjectRules.Claude;
+        planner.Replica.Put("quotes", row);
+        var page = new QuotesViewModel(planner.Quotes, strings, planner.Time, action => action());
+        Save(new QuotesPage(page), folder, "quotes", new Size(852, 1000));
+
+        page.Cards[1].EditCommand.Execute(null);
+        Save(new QuotesPage(page), folder, "quotes-editor", new Size(852, 700));
+        page.Editor.CancelCommand.Execute(null);
+        page.Cards[0].DeleteCommand.Execute(null);
+        Save(new QuotesPage(page), folder, "quotes-delete", new Size(852, 500));
+    });
+
+    [Fact(Explicit = true)]
     public void WantsAndNeeds() => OnUiThread(folder =>
     {
         using var planner = new TestPlanner();
@@ -1414,7 +1440,7 @@ public sealed class PageSnapshots
         var places = new PlacesViewModel(planner.Settings, strings);
         var habits = new HabitsViewModel(planner.Habits, planner.Goals, planner.Settings, strings, planner.Time, () => true, action => action());
         var hub = new PlacesHubViewModel(
-            places, planner.Tasks, habits, planner.Habits, planner.Goals, planner.LifeGoals, planner.Reviews, planner.Wants, planner.Tally,
+            places, planner.Tasks, habits, planner.Habits, planner.Goals, planner.LifeGoals, planner.Quotes, planner.Reviews, planner.Wants, planner.Tally,
             own => new TallyLabels(defaults, own, strings, theme.SwatchBrush), planner.Settings, strings, planner.Time, action => action());
         Save(new PlacesPage(hub), folder, "places-wide", new Size(1100, 760));
         Save(new PlacesPage(hub), folder, "places-narrow", new Size(520, 1100));

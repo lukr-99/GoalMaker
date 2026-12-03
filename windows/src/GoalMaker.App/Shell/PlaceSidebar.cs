@@ -27,6 +27,7 @@ internal static class PlaceSidebar
         [PlaceRules.Habits] = typeof(HabitsPage),
         [PlaceRules.Goals] = typeof(GoalsPage),
         [PlaceRules.LifeGoals] = typeof(LifeGoalsPage),
+        [PlaceRules.Quotes] = typeof(QuotesPage),
         [PlaceRules.Projects] = typeof(ProjectsPage),
         [PlaceRules.Reviews] = typeof(ReviewsPage),
         [PlaceRules.Stats] = typeof(StatsPage),

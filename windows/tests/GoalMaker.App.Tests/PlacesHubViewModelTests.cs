@@ -29,7 +29,7 @@ public sealed class PlacesHubViewModelTests : IDisposable
         var hub = Hub();
 
         Assert.Equal(
-            ["today", "tomorrow", "inbox", "tasks", "calendar", "habits", "goals", "life-goals", "projects", "wants", "tally", "reviews", "stats", "archive", "focus"],
+            ["today", "tomorrow", "inbox", "tasks", "calendar", "habits", "goals", "life-goals", "quotes", "projects", "wants", "tally", "reviews", "stats", "archive", "focus"],
             hub.Tiles.Select(tile => tile.Id));
         Assert.Equal("Nav.Habits", Tile(hub, "habits").Title);
     }
@@ -104,6 +104,23 @@ public sealed class PlacesHubViewModelTests : IDisposable
 
         Assert.Equal("Places.LifeGoals(2)", Tile(hub, "life-goals").Detail);
         Assert.Equal("Nav.LifeGoals", Tile(hub, "life-goals").Title);
+    }
+
+    [Fact]
+    public void QuotesCountThemOrSayWhatTheyAreFor()
+    {
+        var hub = Hub();
+        Assert.Equal((PlaceTileLook.Line, "Places.QuotesNone"), (Tile(hub, "quotes").Look, Tile(hub, "quotes").Detail));
+
+        var free = planner.Quotes.Add(new QuoteDraft("Free time is not wasted time"))!;
+        Assert.Equal("Places.Quote(1)", Tile(hub, "quotes").Detail);
+
+        planner.Quotes.Add(new QuoteDraft("Keep going", "A friend"));
+        planner.Quotes.Add(new QuoteDraft("Small steps"));
+        planner.Quotes.Delete(free.Id);
+
+        Assert.Equal("Places.Quotes(2)", Tile(hub, "quotes").Detail);
+        Assert.Equal("Nav.Quotes", Tile(hub, "quotes").Title);
     }
 
     [Fact]
@@ -251,6 +268,7 @@ public sealed class PlacesHubViewModelTests : IDisposable
             planner.Habits,
             planner.Goals,
             planner.LifeGoals,
+            planner.Quotes,
             planner.Reviews,
             planner.Wants,
             planner.Tally,

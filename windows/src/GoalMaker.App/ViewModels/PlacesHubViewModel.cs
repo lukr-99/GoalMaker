@@ -13,7 +13,7 @@ namespace GoalMaker.App.ViewModels;
 /// Places hub, the pinned ones marked, and Edit, where a click pins or unpins a place. The PC has no
 /// pin limit, so only the last pin refuses. The numbers come from the same rules and helpers the
 /// places themselves use (Today's summary and habit rings, this week's goals, the archive, Stats' week,
-/// Wants' states, the open life goals, Tally's day), so a tile never disagrees with its page.
+/// Wants' states, the open life goals, the quotes, Tally's day), so a tile never disagrees with its page.
 /// </summary>
 public sealed partial class PlacesHubViewModel : ObservableObject
 {
@@ -25,6 +25,7 @@ public sealed partial class PlacesHubViewModel : ObservableObject
     private readonly HabitList habits;
     private readonly GoalList goals;
     private readonly LifeGoalList lifeGoals;
+    private readonly QuoteList quotes;
     private readonly ReviewList reviews;
     private readonly WantList wants;
     private readonly TallyList tally;
@@ -48,6 +49,7 @@ public sealed partial class PlacesHubViewModel : ObservableObject
         HabitList habits,
         GoalList goals,
         LifeGoalList lifeGoals,
+        QuoteList quotes,
         ReviewList reviews,
         WantList wants,
         TallyList tally,
@@ -63,6 +65,7 @@ public sealed partial class PlacesHubViewModel : ObservableObject
         this.habits = habits;
         this.goals = goals;
         this.lifeGoals = lifeGoals;
+        this.quotes = quotes;
         this.reviews = reviews;
         this.wants = wants;
         this.tally = tally;
@@ -77,6 +80,7 @@ public sealed partial class PlacesHubViewModel : ObservableObject
         habits.Changed += (_, _) => runOnUi(Refresh);
         goals.Changed += (_, _) => runOnUi(Refresh);
         lifeGoals.Changed += (_, _) => runOnUi(Refresh);
+        quotes.Changed += (_, _) => runOnUi(Refresh);
         reviews.Changed += (_, _) => runOnUi(Refresh);
         wants.Changed += (_, _) => runOnUi(Refresh);
         tally.Changed += (_, _) => runOnUi(Refresh);
@@ -102,6 +106,7 @@ public sealed partial class PlacesHubViewModel : ObservableObject
         var habitRows = habitsPage.DueRows();
         var goalRows = GoalsViewModel.ThisWeek(goals, tasks, today, strings, habits);
         var openLifeGoals = lifeGoals.All().Count(goal => goal.Status == LifeGoalRules.Open);
+        var quoteCount = quotes.All().Count;
         // Needs have no cooldown, so the tile counts only wants ready or cooling, as the Wants tab does.
         var wantStates = wants.All().Where(want => want.Kind != WantRules.Need).Select(want => WantRules.State(want, today)).ToList();
         var ready = wantStates.Count(state => state == WantState.Ready);
@@ -143,6 +148,12 @@ public sealed partial class PlacesHubViewModel : ObservableObject
                     break;
                 case PlaceRules.LifeGoals:
                     Line(tile, strings.Get(openLifeGoals == 1 ? "Places.LifeGoal" : "Places.LifeGoals", openLifeGoals));
+                    break;
+                case PlaceRules.Quotes when quoteCount == 0:
+                    Line(tile, strings.Get("Places.QuotesNone"));
+                    break;
+                case PlaceRules.Quotes:
+                    Line(tile, strings.Get(quoteCount == 1 ? "Places.Quote" : "Places.Quotes", quoteCount));
                     break;
                 case PlaceRules.Projects:
                     Line(tile, strings.Get("Places.ProjectsLine", items.Count, items.Count(task => task.BoardColumn == ProjectRules.Doing)));

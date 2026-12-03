@@ -189,6 +189,36 @@ public sealed class KeyboardReachTests : IDisposable
     });
 
     [Fact]
+    public void QuoteCardsAreReachedInOrderAndEnterOpensTheEditor() => WpfApp.Run(() =>
+    {
+        planner.Quotes.Add(new QuoteDraft("Free time is not wasted time", "A friend"));
+        planner.Quotes.Add(new QuoteDraft("Keep going"));
+        var quotes = new QuotesViewModel(planner.Quotes, planner.Strings, planner.Time, action => action());
+        var page = new Views.QuotesPage(quotes);
+        using var host = TabOrder.Host(page, 900, 1000);
+
+        var stops = TabOrder.Stops(page);
+
+        // Each card, then its "more" button, in the owner's order.
+        Assert.Equal(
+            ["New quote", "Free time is not wasted time, A friend", "Quotes.Menu(Free time is not wasted time)", "Keep going", "Quotes.Menu(Keep going)"],
+            stops.Where(stop => stop.IsVisible).Select(TabOrder.Name));
+        var card = (ButtonBase)stops.Single(stop => TabOrder.Name(stop) == "Keep going");
+        // The menu key and a right click open the card's own menu: Edit, Move up, Delete.
+        var menu = Assert.IsType<ContextMenu>(card.ContextMenu);
+        menu.DataContext = card.DataContext;
+        TabOrder.Settle();
+        Assert.Equal(
+            ["Edit", "Move up", "Delete"],
+            menu.Items.OfType<MenuItem>().Where(item => item.Visibility == Visibility.Visible).Select(item => (string)item.Header));
+
+        Assert.True(Press(card, Key.Enter));
+
+        Assert.True(quotes.Editor.IsOpen);
+        Assert.Equal("Keep going", quotes.Editor.Text);
+    });
+
+    [Fact]
     public void TheCalendarsEventBarsAreReachedRowByRowAndEnterOpensOne() => WpfApp.Run(() =>
     {
         // Friday to Tuesday, across the week break, and a dinner on the Saturday under it.
