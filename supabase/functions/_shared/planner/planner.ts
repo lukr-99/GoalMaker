@@ -50,6 +50,7 @@ import { AREA_COLORS, colorForNewArea } from "./palette.ts";
 import { TallyDays } from "./tallyDays.ts";
 import { EventList } from "./eventList.ts";
 import { LifeGoalList } from "./lifeGoalList.ts";
+import { QuoteList } from "./quoteList.ts";
 import { WantList } from "./wantList.ts";
 
 export interface Area {
@@ -706,6 +707,11 @@ export class Planner {
   /** The owner's calendar events, through the same connection. */
   events(): EventList {
     return new EventList(this.db);
+  }
+
+  /** The owner's quotes, through the same connection. */
+  quotes(): QuoteList {
+    return new QuoteList(this.db);
   }
 
   /** Every goal that is not deleted, newest period first, in the order the apps keep them. */
@@ -1464,7 +1470,8 @@ export class Planner {
   private changeColumns() {
     return this.db`
       select id::text, entity, entity_id::text, action, actor, via, undone_at is not null as undone,
-             coalesce(after ->> 'title', after ->> 'name', before ->> 'title', before ->> 'name') as label,
+             coalesce(after ->> 'title', after ->> 'name', after ->> 'text',
+                      before ->> 'title', before ->> 'name', before ->> 'text') as label,
              to_char(created_at at time zone 'UTC', ${this.db.unsafe(TIMESTAMP)}) as at
       from public.activity_log`;
   }

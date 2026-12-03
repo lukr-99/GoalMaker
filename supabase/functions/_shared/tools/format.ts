@@ -1,6 +1,7 @@
 import type { Area, Habit, Reminder, Step, Tag } from "../planner/planner.ts";
 import type { CalendarEvent } from "../planner/eventList.ts";
 import type { LifeGoal } from "../planner/lifeGoalList.ts";
+import type { Quote } from "../planner/quoteList.ts";
 import type { Want } from "../planner/wantList.ts";
 import { type Day, daysBetween, weekday } from "../rules/day.ts";
 import type { GoalItem, GoalProgress, GoalStanding } from "../rules/goals.ts";
@@ -347,6 +348,17 @@ export function eventLine(event: CalendarEvent, names: Names, on?: { dayOf: numb
   if (event.madeBy === "claude") parts.push("by Claude");
   const line = `- ${parts.join(" · ")} (event id ${event.id})`;
   return event.notes ? [line, `  Notes: ${event.notes}`].join("\n") : line;
+}
+
+/**
+ * A quote the way the Quotes place shows it: its words in quotation marks (a line break in them goes on
+ * an indented line of its own), then its author, who added it and its id.
+ */
+export function quoteLine(quote: Quote): string {
+  const parts = [`"${quote.text.split("\n").join("\n  ")}"`];
+  if (quote.author !== null) parts.push(quote.author);
+  if (quote.madeBy === "claude") parts.push("by Claude");
+  return `- ${parts.join(" · ")} (quote id ${quote.id})`;
 }
 
 /** A number without a trailing .0, so "5 of 20 km" reads like a person wrote it. */

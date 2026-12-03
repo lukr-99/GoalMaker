@@ -59,6 +59,8 @@ a new link and kills the old one; **Revoke** kills it without a new one. Both wo
 | `get_life_goals` | The life goals, open ones first in the owner's order, each with its time left ("10 years left", "Today", "Past its date"), by date, area, how many pictures and its why |
 | `add_life_goal`, `update_life_goal` | A life goal with its why (required), a by date as a day or `in_years`, and its area; mark it achieved, dropped or open again. No delete, and pictures are added in the apps |
 | `add_event`, `update_event`, `delete_event` | An event across days (a trip, a holiday) with its first and last day, area and notes; moving only the first day keeps its length; undo brings a deleted one back ([calendar](calendar.md#events)) |
+| `get_quotes` | The quotes in the owner's order, each with its words, author, who added it and its id |
+| `add_quote`, `update_quote`, `delete_quote` | A quote's words (up to 400 characters, line breaks kept) and author (up to 200); a new one goes at the end, an empty author clears it, blank words are refused, and undo brings a deleted one back ([quotes](quotes.md)) |
 
 Prompts: `plan_tomorrow`, `weekly_review` (optionally a week's Monday) and `monthly_review`
 (optionally a month like `2026-09`). Each carries the owner's real tasks for the period and the
@@ -115,6 +117,16 @@ Claude asks for the why when the owner leaves it out, counts "in 10 years" from 
 same day ten years on, as the apps' "In 10 years" does), and marks a life goal achieved or dropped
 only when the owner says so. `get_life_goals` says how many pictures each one has, but pictures are
 added in the apps, and deleting a life goal is the owner's, in the apps too.
+
+Quotes are words the owner keeps to motivate themselves, with who said them if they like
+([quotes](quotes.md)). The phone's Motivation widget can show one. For example:
+
+> Use GoalMaker. Save this quote: "Free time is not wasted time".
+
+The words and the author are cleaned with the same rules as the apps' forms (`clean` in
+`contracts/vectors/quotes.json`): trimmed, longer ones cut to their limit, and a blank author is none.
+Which quote a widget shows is picked on the phone. Editing a quote reaches a widget that shows it with
+the phone's next sync, and a widget whose quote is deleted keeps showing its own copy of the words.
 
 Habits and goals read the way their cards do, from the same rules (`standings`, `groups` and
 `allDone` in `contracts/vectors/habits.json`, the pace and its order in `goals.json`):

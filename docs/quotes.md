@@ -74,4 +74,5 @@ Removing a widget still forgets its setup, but no longer its words: they are a q
 ## Claude
 
 The connector has `get_quotes`, `add_quote`, `update_quote` and `delete_quote`
-([connector](connector.md)). The quick chat has all but `delete_quote`, like every delete.
+([connector](connector.md)); a delete can be undone with `undo_change`. The quick chat does not have
+them yet: its tool list is at its size cap ([assistant](assistant.md)).
