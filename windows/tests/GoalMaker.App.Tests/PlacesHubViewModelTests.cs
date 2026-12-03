@@ -235,7 +235,7 @@ public sealed class PlacesHubViewModelTests : IDisposable
             tile.ActivateCommand.Execute(null);
         }
 
-        Assert.Equal(15, planner.Settings.PinnedPlaces.Count);
+        Assert.Equal(16, planner.Settings.PinnedPlaces.Count);
         Assert.All(hub.Tiles, tile => Assert.True(tile.IsActionable));
 
         foreach (var tile in hub.Tiles.Where(tile => tile.Id != "goals"))
