@@ -24,14 +24,19 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Lays the widgets out the way a launcher does (RemoteViews applied to a view of the widget's size),
  * so a row that is composed but pushed out of sight fails here. In 1.9.1 a Spacer with only padding
- * took the whole widget, and Today and Habits showed their header over an empty card.
+ * took the whole widget, and Today and Habits showed their header over an empty card. Native graphics
+ * give the text its real height, so a row cut off at the bottom fails too.
+ * Robolectric does not fill a widget's scrolling list, so the Focus widget's list is checked only for
+ * its place.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @OptIn(ExperimentalGlanceApi::class)
 class WidgetLayoutTest {
     private val context: Context = RuntimeEnvironment.getApplication()
@@ -72,10 +77,8 @@ class WidgetLayoutTest {
         assertVisible(root, "All done for today.")
     }
 
-    // Robolectric does not fill a widget's scrolling list, so the rows are laid out on their own and
-    // the list is checked for its place: under the header, over the rest of the widget.
     @Test
-    fun `the Habits widget lists its habits under the header, over the rest of the widget`() = runTest {
+    fun `the Habits widget lists its habits under the header`() = runTest {
         val habits = listOf(
             WidgetHabit("1", "Meditate", "🧘", ring = 0.0, done = false),
             WidgetHabit("2", "Drink water", "💧", ring = 0.4, done = false, count = "3/8"),
@@ -84,14 +87,23 @@ class WidgetLayoutTest {
         val root = layOut { HabitsWidget().Content(context, skin, habits) }
 
         assertVisible(root, context.getString(com.goalmaker.app.R.string.widget_habits_header, 2))
-        val list = views<ListView>(root).single()
-        val header = texts(root).first().let { it.positionIn(root)[1] + it.height }
-        assertTrue("the list starts under the header", list.positionIn(root)[1] >= header)
-        assertTrue("the list fills the rest of the widget (height ${list.height})", list.positionIn(root)[1] + list.height in root.height - 40..root.height)
+        listOf("Meditate", "Drink water", "3/8", "Coffee", "1/2").forEach { assertVisible(root, it) }
+        assertTrue("nothing is hidden", texts(root).none { it.text.contains("more") })
+    }
 
-        habits.forEach { habit ->
-            val row = layOut(DpSize(250.dp, 40.dp)) { HabitsWidget().HabitRow(habit, skin, context, compact = false) }
-            listOf(habit.name, habit.count).filter(String::isNotEmpty).forEach { assertVisible(row, it) }
+    // A tap on a scrolling list's row goes through Glance's trampoline activity, and on the owner's
+    // phone it never arrived (GM-126). Plain rows take the tap themselves, as Today's rows do.
+    @Test
+    fun `each habit row takes its own tap, outside any scrolling list`() = runTest {
+        val habits = (1..6).map { WidgetHabit("$it", "Habit $it", "", ring = 0.0, done = false) }
+        listOf(DpSize(180.dp, 250.dp), DpSize(300.dp, 180.dp)).forEach { size ->
+            val root = layOut(size) { HabitsWidget().Content(context, skin, habits) }
+
+            assertTrue("no list at $size", views<ListView>(root).isEmpty() && views<GridView>(root).isEmpty())
+            val outer = root.getChildAt(0)
+            texts(root).filter { it.text.startsWith("Habit ") }.forEach { name ->
+                assertTrue("'${name.text}' has a tap of its own at $size", tapTarget(name, root) !== outer)
+            }
         }
     }
 
@@ -114,21 +126,27 @@ class WidgetLayoutTest {
 
     @Test
     fun `a wide Habits widget with many habits lays them out in two columns`() = runTest {
-        val habits = (1..10).map { WidgetHabit("$it", "Habit $it", "", ring = 0.0, done = false) }
+        val habits = (1..8).map { WidgetHabit("$it", "Habit $it", "", ring = 0.0, done = false) }
         val root = layOut(DpSize(300.dp, 200.dp)) { HabitsWidget().Content(context, skin, habits) }
 
-        val grid = views<GridView>(root).single()
-        assertEquals(2, grid.numColumns)
-        assertTrue("the grid has room to scroll in (height ${grid.height})", grid.height > root.height / 2)
+        habits.forEach { assertVisible(root, it.name) }
+        val first = texts(root).first { it.text.toString() == "Habit 1" }.positionIn(root)
+        val second = texts(root).first { it.text.toString() == "Habit 2" }.positionIn(root)
+        assertEquals("the second habit sits beside the first", first[1], second[1])
+        assertTrue("in the right column", second[0] > first[0])
     }
 
     @Test
-    fun `a narrow Habits widget keeps one column`() = runTest {
+    fun `a narrow Habits widget keeps one column and counts the habits that do not fit`() = runTest {
         val habits = (1..10).map { WidgetHabit("$it", "Habit $it", "", ring = 0.0, done = false) }
         val root = layOut(DpSize(180.dp, 200.dp)) { HabitsWidget().Content(context, skin, habits) }
 
-        assertTrue("no grid", views<GridView>(root).isEmpty())
-        assertTrue("one scrolling list", views<ListView>(root).single().height > root.height / 2)
+        val fit = WidgetContent.habitFit(habits.size, 180f, 200f)
+        assertEquals(1, fit.columns)
+        assertTrue("some are hidden at this size", fit.hidden > 0)
+        habits.take(fit.shown).forEach { assertVisible(root, it.name) }
+        assertTrue("the rest are not drawn", texts(root).none { it.text.toString() == "Habit ${fit.shown + 1}" })
+        assertVisible(root, context.getString(com.goalmaker.app.R.string.widget_habits_more, fit.hidden))
     }
 
     @Test
@@ -176,6 +194,16 @@ class WidgetLayoutTest {
         val place = view!!.positionIn(root)
         val inside = view!!.visibility == View.VISIBLE && view.height > 0 && place[1] + view.height <= root.height
         assertTrue("'$text' is drawn out of sight (top ${place[1]}, height ${view.height}, widget ${root.height})", inside)
+    }
+
+    /** The nearest view, from [view] up, that takes a tap. */
+    private fun tapTarget(view: View, root: ViewGroup): View? {
+        var at: View = view
+        while (at !== root) {
+            if (at.hasOnClickListeners()) return at
+            at = at.parent as View
+        }
+        return null
     }
 
     private inline fun <reified T : View> views(group: ViewGroup): List<T> = all(group).filterIsInstance<T>()

@@ -978,6 +978,7 @@
     <string name="widget_habits_title">Habits</string>
     <string name="widget_habits_header">Habits · %1$d left</string>
     <string name="widget_habits_empty">No habits due today.</string>
+    <string name="widget_habits_more">+%1$d more</string>
     <string name="widget_habits_preview_header">Habits · 4 left</string>
     <string name="widget_habits_preview_first">●  🧘 Meditate</string>
     <string name="widget_habits_preview_second">○  💧 Water  3 of 8</string>
