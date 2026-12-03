@@ -12,6 +12,7 @@ import com.goalmaker.app.application.planning.HabitRules
 import com.goalmaker.app.application.planning.NewRows
 import com.goalmaker.app.application.planning.ProjectDraft
 import com.goalmaker.app.application.planning.ProjectList
+import com.goalmaker.app.application.planning.QuoteItem
 import com.goalmaker.app.application.planning.TagList
 import com.goalmaker.app.application.planning.TaskList
 import com.goalmaker.app.data.replica.TestReplica
@@ -161,6 +162,20 @@ class WidgetContentTest {
         assertFalse(WidgetContent.goalsAllDone(goals.all(), GoalHorizon.WEEK, today))
         assertEquals(listOf("Read two books"), WidgetContent.goalLines(goals.all(), GoalHorizon.MONTH, today))
         assertEquals(listOf("Half marathon"), WidgetContent.goalLines(goals.all(), GoalHorizon.YEAR, today))
+    }
+
+    @Test
+    fun `a quote widget draws its quote's current words and author, or its copy when the quote is gone`() {
+        val choice = MotivationChoice(MotivationMode.TEXT, "Free time is wasted", quoteId = "q1")
+        val edited = QuoteItem("q1", "Free time is not wasted time", "A friend")
+
+        assertEquals(WidgetQuote("Free time is not wasted time", "A friend"), WidgetContent.motivationQuote(choice, edited))
+        assertEquals(WidgetQuote("Free time is wasted"), WidgetContent.motivationQuote(choice, edited.copy(deleted = true)))
+        assertEquals(WidgetQuote("Free time is wasted"), WidgetContent.motivationQuote(choice, null))
+        assertEquals(WidgetQuote("Free time is wasted"), WidgetContent.motivationQuote(choice, edited.copy(id = "q2")))
+        // A setup from before quotes has only its words.
+        assertEquals(WidgetQuote("Keep going"), WidgetContent.motivationQuote(MotivationChoice(MotivationMode.TEXT, " Keep going "), null))
+        assertEquals(null, WidgetContent.motivationQuote(MotivationChoice(MotivationMode.TEXT, "  "), null))
     }
 
     @Test

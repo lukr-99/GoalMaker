@@ -13,6 +13,7 @@ import com.goalmaker.app.application.planning.LifeGoalPicture
 import com.goalmaker.app.application.planning.LifeGoalRules
 import com.goalmaker.app.application.planning.ListRules
 import com.goalmaker.app.application.planning.ProjectItem
+import com.goalmaker.app.application.planning.QuoteItem
 import com.goalmaker.app.application.planning.TaskItem
 import com.goalmaker.app.application.planning.TaskState
 import com.goalmaker.app.domain.planning.FocusBoardRules
@@ -126,6 +127,17 @@ object WidgetContent {
         current(all, horizon, today).filter { it.status == GoalRules.OPEN }
             .sortedWith(compareBy(GoalItem::position).thenBy { it.title.lowercase(java.util.Locale.ROOT) })
             .map { goal -> goal.emoji?.takeIf(String::isNotBlank)?.let { "$it ${goal.title}" } ?: goal.title }
+
+    /**
+     * What a Motivation widget in Quote mode draws (docs/quotes.md): the current words and author of
+     * [quote], the one [choice] points at as the replica has it, while it is there and not deleted;
+     * otherwise the widget's own copy of the words. Null when there is neither.
+     */
+    fun motivationQuote(choice: MotivationChoice, quote: QuoteItem?): WidgetQuote? {
+        val live = quote?.takeIf { !it.deleted && it.id == choice.quoteId && it.text.isNotBlank() }
+        if (live != null) return WidgetQuote(live.text, live.author?.takeIf(String::isNotBlank))
+        return choice.text.trim().takeIf(String::isNotEmpty)?.let { WidgetQuote(it) }
+    }
 
     /** True when this [horizon]'s current period has goals and every one not dropped is done. */
     fun goalsAllDone(all: List<GoalItem>, horizon: GoalHorizon, today: LocalDate): Boolean {

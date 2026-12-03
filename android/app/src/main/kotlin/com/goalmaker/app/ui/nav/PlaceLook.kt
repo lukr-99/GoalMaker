@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Timelapse
@@ -41,6 +42,7 @@ object PlaceLook {
         PlaceRules.HABITS -> R.string.habits_title
         PlaceRules.GOALS -> R.string.goals_title
         PlaceRules.LIFE_GOALS -> R.string.life_goals_title
+        PlaceRules.QUOTES -> R.string.quotes_title
         PlaceRules.PROJECTS -> R.string.projects_title
         PlaceRules.WANTS -> R.string.wants_title
         PlaceRules.TALLY -> R.string.tally_title
@@ -60,6 +62,7 @@ object PlaceLook {
         PlaceRules.HABITS -> Icons.Outlined.DonutLarge
         PlaceRules.GOALS -> Icons.Outlined.Flag
         PlaceRules.LIFE_GOALS -> Icons.Outlined.AutoAwesome
+        PlaceRules.QUOTES -> Icons.Outlined.FormatQuote
         PlaceRules.PROJECTS -> Icons.Outlined.Dashboard
         PlaceRules.WANTS -> Icons.Outlined.ShoppingBag
         PlaceRules.TALLY -> Icons.Outlined.Timelapse

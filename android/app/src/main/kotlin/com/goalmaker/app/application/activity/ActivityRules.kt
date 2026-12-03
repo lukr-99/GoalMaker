@@ -11,6 +11,7 @@ object ActivityRules {
             "tasks", "task_steps", "goals", "wants", "life_goals", "events" -> after.text("title")
             "areas", "tags", "habits", "tally_categories" -> after.text("name")
             "tally_rules" -> after.text("pattern")
+            "quotes" -> after.text("text")
             else -> null
         }
         val change = when {

@@ -83,6 +83,8 @@ import com.goalmaker.app.ui.task.TaskScreen
 import com.goalmaker.app.ui.task.TaskViewModel
 import com.goalmaker.app.ui.lifegoals.LifeGoalsScreen
 import com.goalmaker.app.ui.lifegoals.LifeGoalsViewModel
+import com.goalmaker.app.ui.quotes.QuotesScreen
+import com.goalmaker.app.ui.quotes.QuotesViewModel
 import com.goalmaker.app.ui.wants.WantsScreen
 import com.goalmaker.app.ui.wants.WantsViewModel
 import com.goalmaker.app.ui.focus.FocusScreen
@@ -295,6 +297,7 @@ fun SignedInNavigation(graph: AppGraph) {
                                 graph.reviews,
                                 graph.wants,
                                 graph.lifeGoals,
+                                graph.quotes,
                                 graph.tally,
                                 graph.tallyDefaults.categories,
                                 graph.settings,
@@ -470,6 +473,10 @@ fun SignedInNavigation(graph: AppGraph) {
                                         focus = lifeGoalRequested,
                                         onFocused = graph::lifeGoalOpened,
                                     )
+                                }
+                                PlaceRules.QUOTES -> {
+                                    val quotesViewModel = viewModel(key = "quotes-tab") { QuotesViewModel(graph.quotes, graph.io) }
+                                    QuotesScreen(viewModel = quotesViewModel, onBack = backToHub, actions = actions)
                                 }
                                 PlaceRules.TALLY -> {
                                     val tallyViewModel = viewModel(key = "tally-tab") {

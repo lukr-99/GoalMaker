@@ -342,6 +342,9 @@ private fun Live(place: String, digest: PlacesDigest, hero: Boolean) {
         PlaceRules.LIFE_GOALS ->
             if (digest.lifeGoalsOpen == 0) Line(stringResource(R.string.places_life_goals_none), muted)
             else Line(pluralStringResource(R.plurals.places_life_goals, digest.lifeGoalsOpen, digest.lifeGoalsOpen), muted)
+        PlaceRules.QUOTES ->
+            if (digest.quotes == 0) Line(stringResource(R.string.places_quotes_none), muted)
+            else Line(pluralStringResource(R.plurals.places_quotes, digest.quotes, digest.quotes), muted)
         PlaceRules.TALLY ->
             if (digest.tallyToday.isEmpty()) {
                 Line(stringResource(R.string.places_tally_none), muted)
