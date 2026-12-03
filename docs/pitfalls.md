@@ -388,3 +388,14 @@ dispatcher run in between (`TabOrder.Settle()`).
 changed: `ThemeApplier.Face` built `new Uri("pack://application:,,,/...")` before anything had
 registered the pack scheme, which an `Application` does. Name the scheme through
 `System.IO.Packaging.PackUriHelper.UriSchemePack`; reading it registers the scheme.
+
+## A tap on a widget's scrolling list never arrives
+
+2026-12-03, GM-126. A tap on a habit in the Habits widget did nothing on the owner's phone: no check-in,
+no redraw, nothing in Problems, while a tap on a Today row worked. The habits sat in a `LazyColumn` (or
+`LazyVerticalGrid`). Glance gives a list's items a fill-in intent, and the tap goes through its
+`InvisibleActionTrampolineActivity` before the broadcast to the action callback; a plain row's tap is
+the broadcast itself. Other apps report the same lost taps with Glance lists. Put rows that take a tap
+in a plain `Column` or `Row`, at most ten children each (Glance drops the rest), and count what does
+not fit in a "+N more" line, as `HabitsWidget` does. `WidgetLayoutTest` checks each habit row has a tap
+of its own outside any list.

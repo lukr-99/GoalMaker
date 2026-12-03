@@ -19,10 +19,17 @@ item names its project in small muted text after the title, as the lists' chip d
 
 The habits on Today: due today, not paused, and not kept off Today ([habits](habits.md)). The header
 counts the ones left the way Today does, so a limit or a skipped habit never holds it up.
-Every habit on Today is listed (up to 60) and the list scrolls; when the widget is at least 220 dp
-wide and the habits don't fit one column, they sit in two columns of compact tiles, a long name cut
-so its count stays visible (the owner's board item "Habits widget doesn't include more than 7 habits
-well").
+The widget shows every habit that fits its real size (`SizeMode.Exact`); when the widget is at least
+220 dp wide and the habits don't fit one column, they sit in two columns of compact tiles, a long name
+cut so its count stays visible (the owner's board item "Habits widget doesn't include more than 7
+habits well"). Habits that still don't fit are counted in a "+N more" line, which opens the app
+(`WidgetContent.habitFit`). A 3 by 2 widget holds about four rows, so eight habits in two columns.
+
+The habits are plain rows, not a scrolling list. From October to December 2026 they scrolled, and on
+the owner's phone a tap on a habit did nothing at all (GM-126): a tap on a list item goes through
+Glance's trampoline activity, while a plain row's tap reaches `CheckInHabitAction` directly, as a Today
+row's does ([pitfalls](pitfalls.md#a-tap-on-a-widgets-scrolling-list-never-arrives)). Glance draws at
+most ten children in a column, so the widget stacks at most ten rows (twenty habits in two columns).
 Each has a mark for whether its period is met, its emoji and, for a habit that counts something, how
 far it has got. One tap checks a habit in, exactly as tapping its ring in the
 app does. A habit measured by an amount fills the rest of the day's target in that tap, as the app's
@@ -139,7 +146,7 @@ seconds changed the task but not the widget.
 
 A Spacer in a widget needs a width or a height. With only padding, Glance stretches it over the rest
 of the widget and the rows under it go out of sight; `WidgetLayoutTest` lays Today and Habits out the
-way a launcher does to catch that.
+way a launcher does, with the text's real height, to catch that.
 
 When a widget's rows cannot be read (the replica would not open, or a rule throws), it shows a plain
 card with "Open GoalMaker to see this." instead of Android's "Can't load widget" box, and the error
