@@ -110,6 +110,8 @@ export interface TaskFields {
    * it off (contracts/vectors/focus.json).
    */
   focus?: boolean;
+  /** How long it takes, 5 to 1440 minutes; null takes the length off (docs/day-dial.md). */
+  length?: number | null;
 }
 
 /** What a new goal or an edit says. Undefined leaves a field alone; null clears it. */
@@ -413,13 +415,13 @@ export class Planner {
     await this.db`
       insert into public.tasks
         (id, title, notes, top_priority, status, position, planned_date, planned_time, deadline, area_id, recurrence,
-         series_id, project_id, item_type, board_column, priority, milestone_id, made_by)
+         series_id, project_id, item_type, board_column, priority, milestone_id, made_by, duration_minutes)
       values
         (${id}, ${title}, ${cleanNotes(fields.notes ?? "")}, ${fields.topPriority ?? false}, 'open', 0, ${day}, ${time},
          ${fields.deadline ?? null}, ${areaId}, ${repeat}, ${repeat === null ? null : id},
          ${projectId}, ${itemType}, ${projectId === null ? null : columnFor(itemType)},
          ${cleanPriority(fields.priority)}, ${projectId === null ? null : fields.milestoneId ?? null},
-         ${fields.madeBy ?? null})`;
+         ${fields.madeBy ?? null}, ${cleanLength(fields.length ?? null)})`;
     for (const tag of fields.tags ?? []) await this.link(id, (await this.findOrCreateTag(tag)).id);
     if (fields.focus === true) await this.setFocus(id, appendPosition(await this.tasks()));
     return (await this.task(id))!;
@@ -473,7 +475,8 @@ export class Planner {
         item_type = ${itemType},
         board_column = ${column},
         priority = ${fields.priority === undefined ? cleanPriority(task.priority) : cleanPriority(fields.priority)},
-        milestone_id = ${milestoneId}
+        milestone_id = ${milestoneId},
+        duration_minutes = ${fields.length === undefined ? task.durationMinutes ?? null : cleanLength(fields.length)}
       where id = ${id}`;
     if (fields.tags !== undefined) await this.setTags(id, fields.tags);
     if (fields.focus === false && task.focusPosition != null) await this.setFocus(id, null);
@@ -1491,7 +1494,7 @@ export class Planner {
              to_char(planned_time, 'HH24:MI') as planned_time, deadline::text, area_id::text, recurrence,
              series_id::text, goal_id::text, moved_count, position,
              project_id::text, item_type, board_column, priority, milestone_id::text, made_by,
-             board_archived_at is not null as board_archived, item_number, focus_position,
+             board_archived_at is not null as board_archived, item_number, focus_position, duration_minutes,
              to_char(created_at at time zone 'UTC', ${this.db.unsafe(TIMESTAMP)}) as created_at,
              to_char(completed_at at time zone 'UTC', ${this.db.unsafe(TIMESTAMP)}) as completed_at,
              deleted_at is not null as deleted
@@ -1545,20 +1548,30 @@ export class Planner {
     await this.db`
       insert into public.tasks
         (id, title, notes, top_priority, status, position, planned_date, planned_time, area_id, recurrence, series_id, goal_id,
-         made_by)
+         made_by, duration_minutes)
       values
         (${nextId}, ${current.title}, ${current.notes}, ${current.topPriority}, 'open', 0, ${day}, ${current.plannedTime},
-         ${current.areaId}, ${current.recurrence}, ${seriesOf(current)}, ${goalId}, ${current.madeBy ?? "owner"})
+         ${current.areaId}, ${current.recurrence}, ${seriesOf(current)}, ${goalId}, ${current.madeBy ?? "owner"},
+         ${current.durationMinutes ?? null})
       on conflict (id) do update set
         title = excluded.title, notes = excluded.notes, top_priority = excluded.top_priority, status = 'open',
         completed_at = null, planned_date = excluded.planned_date, planned_time = excluded.planned_time,
         area_id = excluded.area_id, recurrence = excluded.recurrence, series_id = excluded.series_id,
-        goal_id = excluded.goal_id, deleted_at = null`;
+        goal_id = excluded.goal_id, duration_minutes = excluded.duration_minutes, deleted_at = null`;
     for (const tagId of (await this.tagLinks()).get(current.id) ?? []) {
       await this.link(nextId, tagId, await tagLinkId(nextId, tagId));
     }
     return await this.task(nextId);
   }
+}
+
+// A length the column takes (supabase/migrations/0032), or a message that says what is allowed.
+function cleanLength(minutes: number | null): number | null {
+  if (minutes === null) return null;
+  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 1440) {
+    throw new PlannerError("length_minutes must be a whole number from 5 to 1440.");
+  }
+  return minutes;
 }
 
 // Text that has to fit a column, or null when there is nothing left of it.
@@ -1692,6 +1705,7 @@ function toTask(row: any): TaskItem {
     madeBy: row.made_by ?? "owner",
     boardArchived: row.board_archived ?? false,
     focusPosition: row.focus_position ?? null,
+    durationMinutes: row.duration_minutes ?? null,
     itemNumber: row.item_number ?? null,
   };
 }

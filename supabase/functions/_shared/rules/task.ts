@@ -41,6 +41,8 @@ export interface TaskItem {
   itemNumber?: number | null;
   /** Its place on the Focus Board, or null when it is off the board (contracts/vectors/focus.json). */
   focusPosition?: number | null;
+  /** How long it takes in minutes, or null when the owner never said (docs/day-dial.md). */
+  durationMinutes?: number | null;
 }
 
 /** Text order, the way Kotlin and C# compare strings (UTF-16 code units). */

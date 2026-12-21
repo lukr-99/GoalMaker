@@ -17,6 +17,7 @@ Kotlin and C# implement it separately and both must pass
 | `?` | An idea rather than a task (a lone `?`). |
 | a date | `today`, `tomorrow` (`tmrw`, `tmr`), a weekday (`monday`, `mon`), `next monday`, `next week`, `next month`, `in 3 days`, `in a week`, `in 2 months`, `2026-10-05`, `21.9.`, `21.9.2027`, `sep 25`, `25 october`. `on` may come first: `on monday`. |
 | a time | `17:00`, `9:30`, `5pm`, `5:30 pm`, `12am`, `noon`, `midnight`. `at` may come first. |
+| a length | `45m`, `90min`, `2h`, `1.5h`, `1h30`, 5 minutes to 24 hours. `for` may come first: `for 30m`. A range such as `14-15:30`, `14:00-15:30` or `3-4pm` gives the time and the length. |
 | a repeat | `daily`, `every day`, `weekdays`, `every weekend`, `weekly`, `monthly`, `every 3 days`, `every 2 weeks`, `every 2 months`, `every monday`, `every mon, wed and fri`, `every 15th`. |
 | `/command` | At the very start: a command (`/plan`, `/review`, `/habit`, `/goal`); the rest of the line is its argument and nothing else is parsed. `/plan` opens [Plan tomorrow](plan-tomorrow.md) (inside the ritual it starts over); the others arrive with their milestones. |
 
@@ -25,7 +26,7 @@ Words are matched without regard to case. Punctuation stuck to the end of a mark
 
 ## Where dates, times and repeats count
 
-Tags, areas, projects, `!` and `?` count anywhere. Dates, times and repeats count only at the
+Tags, areas, projects, `!` and `?` count anywhere. Dates, times, lengths and repeats count only at the
 **start** of the line or in its **tail**: the run of dates, times, repeats and markers that ends the
 line. So `Prepare monday meeting` is just a title, while `Prepare monday meeting friday` plans the
 task for Friday and keeps "monday" in the title. When one word could start several things, the
@@ -34,6 +35,13 @@ longest reading wins (`every monday` is a repeat, not a date).
 When a line names more than one of something that can only be one (area, project, date, time,
 repeat), **the last one wins**; all of them leave the title. Tags collect, each once, keeping the
 first spelling.
+
+## Lengths
+
+A range needs minutes or am/pm on at least one side, so `chapters 3-5` stays a title; `3-4pm` reads both
+as pm, and a range that ends before it starts runs over midnight. A length is saved as the task's
+`duration_minutes` ([day dial](day-dial.md)); when a line has two, the last wins. A length alone plans
+nothing: the screen still supplies the day. Calendar events take no length.
 
 ## Dates
 

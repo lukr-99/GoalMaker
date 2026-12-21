@@ -367,7 +367,7 @@ Story numbers continue from 99 (the list above repeats 88 once; those numbers st
   longer horizon), progress mode (`done | tasks | number`), target and unit for numeric goals,
   status.
 - `goal_entries`: manual amounts logged on numeric goals.
-- `tasks`: title, notes, planned date, planned time, deadline date, top priority, status, completed
+- `tasks`: title, notes, planned date, planned time, length in minutes ([day dial](day-dial.md)), deadline date, top priority, status, completed
   at, area, goal, project, project fields (item type `task | idea | bug`, board column `backlog |
   todo | doing | done`, priority `low | normal | high | urgent`, milestone), recurrence (RRULE
   subset), recurrence series id.
