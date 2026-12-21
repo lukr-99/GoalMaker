@@ -121,6 +121,9 @@ public sealed partial class PlacesHubViewModel : ObservableObject
                 case PlaceRules.Today:
                     Ring(tile, lists.Summary.Done, lists.Summary.Total);
                     break;
+                case PlaceRules.Dial:
+                    Line(tile, strings.Get("Places.DialLine", open.Count(task => task.PlannedDate == today && task.PlannedTime is not null)));
+                    break;
                 case PlaceRules.Tomorrow:
                     Line(tile, strings.Get("Places.TomorrowLine", lists.Tomorrow.Count));
                     break;

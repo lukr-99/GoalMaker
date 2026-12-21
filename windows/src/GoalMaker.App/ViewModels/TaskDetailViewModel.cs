@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GoalMaker.App.Localization;
 using GoalMaker.App.Startup;
+using GoalMaker.Core.Composer;
 using GoalMaker.Core.Planning;
 using GoalMaker.Core.Settings;
 
@@ -44,6 +45,7 @@ public sealed partial class TaskDetailViewModel : ObservableObject
     private bool isDone;
     private DateTime? plannedDate;
     private string plannedTimeText = string.Empty;
+    private string lengthInput = string.Empty;
     private DateTime? deadline;
     private ChoiceViewModel? selectedArea;
     private ChoiceViewModel? selectedRepeat;
@@ -196,6 +198,26 @@ public sealed partial class TaskDetailViewModel : ObservableObject
         }
     }
 
+    /// <summary>How long the task takes, as typed ("45", "1h30"); empty for none. Something that isn't a length goes back to what was saved.</summary>
+    public string LengthInput
+    {
+        get => lengthInput;
+        set
+        {
+            var parsed = ParseLength(value);
+            var ok = value.Trim().Length == 0 || parsed is not null;
+            Commit(ref lengthInput, parsed is { } minutes ? LengthText.Of(minutes, strings) : string.Empty, id =>
+            {
+                if (ok)
+                {
+                    tasks.SetLength(id, parsed);
+                }
+
+                return ok;
+            });
+        }
+    }
+
     public DateTime? Deadline
     {
         get => deadline;
@@ -270,6 +292,7 @@ public sealed partial class TaskDetailViewModel : ObservableObject
             Set(ref plannedDate, task.PlannedDate?.ToDateTime(TimeOnly.MinValue), nameof(PlannedDate));
             OnPropertyChanged(nameof(HasPlannedDate));
             Set(ref plannedTimeText, task.PlannedTime?.ToString("t", CultureInfo.CurrentCulture) ?? string.Empty, nameof(PlannedTimeText));
+            Set(ref lengthInput, task.DurationMinutes is { } lasts ? LengthText.Of(lasts, strings) : string.Empty, nameof(LengthInput));
             Set(ref deadline, task.Deadline?.ToDateTime(TimeOnly.MinValue), nameof(Deadline));
 
             // Archived areas leave the picker, but the task's own area stays listed.
@@ -433,6 +456,19 @@ public sealed partial class TaskDetailViewModel : ObservableObject
         {
             NewStepTitle = string.Empty;
         }
+    }
+
+    // "45", "45m", "2h", "1 h 30 min": read the way the composer reads a length.
+    private static int? ParseLength(string text)
+    {
+        var compact = text.Replace(" ", string.Empty, StringComparison.Ordinal);
+        if (int.TryParse(compact, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes))
+        {
+            return minutes is >= DialRules.MinLength and <= DialRules.Day ? minutes : null;
+        }
+
+        var draft = ComposerParser.Parse("x " + compact, DateTime.UnixEpoch, PlanningDay.DefaultStartHour);
+        return draft.Title == "x" ? draft.Length : null;
     }
 
     private static TimeOnly? ParseTime(string text) =>

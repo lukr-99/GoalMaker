@@ -29,7 +29,7 @@ public sealed class PlacesHubViewModelTests : IDisposable
         var hub = Hub();
 
         Assert.Equal(
-            ["today", "tomorrow", "inbox", "tasks", "calendar", "habits", "goals", "life-goals", "quotes", "projects", "wants", "tally", "reviews", "stats", "archive", "focus"],
+            ["today", "dial", "tomorrow", "inbox", "tasks", "calendar", "habits", "goals", "life-goals", "quotes", "projects", "wants", "tally", "reviews", "stats", "archive", "focus"],
             hub.Tiles.Select(tile => tile.Id));
         Assert.Equal("Nav.Habits", Tile(hub, "habits").Title);
     }
@@ -235,7 +235,7 @@ public sealed class PlacesHubViewModelTests : IDisposable
             tile.ActivateCommand.Execute(null);
         }
 
-        Assert.Equal(16, planner.Settings.PinnedPlaces.Count);
+        Assert.Equal(17, planner.Settings.PinnedPlaces.Count);
         Assert.All(hub.Tiles, tile => Assert.True(tile.IsActionable));
 
         foreach (var tile in hub.Tiles.Where(tile => tile.Id != "goals"))

@@ -118,6 +118,7 @@ public sealed partial class ListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasOngoingEvents))]
     private IReadOnlyList<OngoingEventViewModel> ongoingEvents = [];
     private readonly Action? openMini;
+    private readonly Action? openDial;
 
     public ListViewModel(
         ListKind kind,
@@ -149,8 +150,10 @@ public sealed partial class ListViewModel : ObservableObject
         ProjectList? projects = null,
         Action<string>? openProject = null,
         EventList? events = null,
-        Action<string>? openEvent = null)
+        Action<string>? openEvent = null,
+        Action? openDial = null)
     {
+        this.openDial = openDial;
         this.events = events;
         this.openEvent = openEvent;
         if (events is not null && kind == ListKind.Today)
@@ -406,6 +409,12 @@ public sealed partial class ListViewModel : ObservableObject
 
     /// <summary>Only Today has a mini window, so only Today offers the button.</summary>
     public bool HasMini => openMini is not null;
+
+    /// <summary>Today has a way into the Day Dial (docs/day-dial.md).</summary>
+    public bool HasDial => openDial is not null;
+
+    [RelayCommand]
+    private void OpenDial() => openDial?.Invoke();
 
     [RelayCommand]
     private void OpenPlan() => openPlan?.Invoke();

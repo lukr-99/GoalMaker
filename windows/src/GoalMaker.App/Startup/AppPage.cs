@@ -4,6 +4,9 @@ namespace GoalMaker.App.Startup;
 public enum AppPage
 {
     Today,
+
+    /// <summary>The Day Dial (docs/day-dial.md).</summary>
+    Dial,
     Tomorrow,
     Inbox,
     Plan,

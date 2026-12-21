@@ -66,6 +66,7 @@ public sealed record StartupOptions(bool StartInTray, AppPage? OpenPage, bool No
     private static AppPage? PageFrom(string name) => name.Trim().ToLowerInvariant() switch
     {
         "today" => AppPage.Today,
+        "dial" => AppPage.Dial,
         "tomorrow" => AppPage.Tomorrow,
         "inbox" => AppPage.Inbox,
         "plan" => AppPage.Plan,
