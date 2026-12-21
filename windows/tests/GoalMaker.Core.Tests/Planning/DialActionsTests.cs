@@ -24,7 +24,7 @@ public sealed class DialActionsTests : IDisposable
         var tags = new TagList(test.Replica, rows, () => { });
         var projects = new ProjectList(test.Replica, rows, () => { });
         tasks = new TaskList(test.Replica, rows, areas, tags, projects, () => { }, () => Today);
-        actions = new DialActions(tasks, () => Today, () => 4, () => room);
+        actions = new DialActions(tasks, () => Today, () => 4, () => 7 * 60, () => room);
     }
 
     public void Dispose() => test.Dispose();
@@ -44,6 +44,21 @@ public sealed class DialActionsTests : IDisposable
         Assert.Null(tasks.Find(neighbour)!.DurationMinutes);
         done.Undo();
         Assert.Equal(before, (tasks.Find(moved)!, tasks.Find(neighbour)!));
+    }
+
+    [Fact]
+    public void MakingRoomNeverStepsABlockToBeforeTheWakeTime()
+    {
+        var early = Add("Run", Today, "06:00", 30);
+        var first = Add("Call", Today, "07:00", 30);
+        var moved = Add("Write", Today, "09:00", 60);
+
+        // Earlier than the drop, the call would step to 6:45 and the run is already before the 7:00 wake.
+        var done = actions.Place(moved, Today, (7 * 60) + 15)!;
+
+        Assert.Equal(0, done.MadeRoom);
+        Assert.Equal(new TimeOnly(7, 0), tasks.Find(first)!.PlannedTime);
+        Assert.Equal(new TimeOnly(6, 0), tasks.Find(early)!.PlannedTime);
     }
 
     [Fact]

@@ -5,7 +5,7 @@ namespace GoalMaker.Core.Planning;
 /// come here. Each change returns its own undo, which puts every task it touched back exactly; null when
 /// nothing changed.
 /// </summary>
-public sealed class DialActions(TaskList tasks, Func<DateOnly> today, Func<int> startHour, Func<bool> makeRoom)
+public sealed class DialActions(TaskList tasks, Func<DateOnly> today, Func<int> startHour, Func<int> wake, Func<bool> makeRoom)
 {
     /// <summary>Puts a task on <paramref name="day"/>'s ring at <paramref name="minute"/>, keeping its length.</summary>
     public DialUndo? Place(string id, DateOnly day, int minute) =>
@@ -71,7 +71,8 @@ public sealed class DialActions(TaskList tasks, Func<DateOnly> today, Func<int> 
             .Select(entry => entry.ToBlock())
             .Append(new DialBlock(id, start, start + length))
             .ToList();
-        return DialRules.MakeRoom(blocks, id, DialRules.DayStart(hour), DialRules.DayStart(hour) + DialRules.Day);
+        // Neighbours never step to before the wake time; one with no room after it stays where it was.
+        return DialRules.MakeRoom(blocks, id, wake(), DialRules.DayStart(hour) + DialRules.Day);
     }
 
     private DialUndo? Set(TaskItem task, DateOnly day, int minute, int? length)

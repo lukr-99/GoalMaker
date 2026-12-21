@@ -103,7 +103,12 @@ public sealed partial class DialViewModel : ObservableObject, IDisposable
         this.runOnUi = runOnUi;
         this.openTask = openTask;
         this.openPlan = openPlan;
-        actions = new DialActions(tasks, Today, () => settings.DayStartHour, () => settings.Dial.MakeRoom);
+        actions = new DialActions(
+            tasks,
+            Today,
+            () => settings.DayStartHour,
+            () => DialRules.Sleep(settings.Dial.Wake, settings.Dial.Bed, settings.DayStartHour).Wake,
+            () => settings.Dial.MakeRoom);
         tasks.Changed += (_, _) => runOnUi(Refresh);
         areas.Changed += (_, _) => runOnUi(Refresh);
         habitList.Changed += (_, _) => runOnUi(Refresh);
@@ -288,7 +293,7 @@ public sealed partial class DialViewModel : ObservableObject, IDisposable
         var end = DialRules.DayStart(StartHour) + DialRules.Day;
         var slot = DialRules.FreeSlot(taken, from, item.Length, Math.Max(Bed, from), Step)
             ?? DialRules.FreeSlot(taken, from, item.Length, end, Step)
-            ?? DialRules.Snap(from, Step);
+            ?? (int)Math.Ceiling(from / (double)Step) * Step;
         Place(id, slot);
     }
 
