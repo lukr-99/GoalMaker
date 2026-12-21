@@ -173,6 +173,14 @@ Words the owner keeps to motivate themselves, with an optional author; the Motiv
 one.
 _Avoid_: Saying, motto, own words (in copy, now that they are a list)
 
+**Day Dial**:
+The place that shows Today or Tomorrow as a 24-hour ring, with tasks that have a time as arcs.
+_Avoid_: Clock, timeline, wheel
+
+**Length**:
+How long a task takes, in minutes; optional.
+_Avoid_: Estimate, duration (in UI copy)
+
 **Tally**:
 Where the owner's time actually went on the phone and the PC, as daily minutes per category.
 _Avoid_: Screen time, tracking (in UI copy)
