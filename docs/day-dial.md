@@ -53,7 +53,7 @@ What still has to fit, against the time left. `from` is now on today and the wak
 
 The block in the hand stays where the hand put it. Open blocks in its way step aside to the side
 their middle is on, push their own neighbours on, and jump over done blocks. One with no room left
-before the day's edge stays where it was, and shows as booked twice. It can be switched off (a
+before the wake time or the day's end stays where it was, and shows as booked twice. It can be switched off (a
 setting on the device). One undo puts every moved block back.
 
 ## Lanes and labels
