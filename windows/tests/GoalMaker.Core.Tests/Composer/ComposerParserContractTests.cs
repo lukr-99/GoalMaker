@@ -62,6 +62,7 @@ public sealed class ComposerParserContractTests
         ["topPriority"] = draft.TopPriority,
         ["idea"] = draft.Idea,
         ["repeat"] = draft.Repeat,
+        ["length"] = draft.Length,
         ["command"] = draft.Command is { } command
             ? new JsonObject { ["name"] = command.Name, ["argument"] = command.Argument, ["known"] = command.Known }
             : null,

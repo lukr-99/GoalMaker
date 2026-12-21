@@ -300,6 +300,8 @@ public sealed class AutoUpdateCheckTests : IDisposable
 
         public string? UpdateFound { get; set; }
 
+        public DialOptions Dial { get; set; } = DialOptions.Default;
+
         public bool TallyOn { get; set; }
 
         public string DeviceId { get; } = Guid.NewGuid().ToString();

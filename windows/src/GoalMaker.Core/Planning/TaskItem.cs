@@ -58,7 +58,10 @@ public sealed record TaskItem(
     int? ItemNumber = null,
 
     /// <summary>Its position on the Focus Board, or null when it is not on the board.</summary>
-    double? FocusPosition = null)
+    double? FocusPosition = null,
+
+    /// <summary>How long it takes in minutes, or null when the owner never said (docs/day-dial.md).</summary>
+    int? DurationMinutes = null)
 {
     /// <summary>The day it was finished, by the server's timestamp, or null while it is not done.</summary>
     public DateOnly? CompletedDay =>

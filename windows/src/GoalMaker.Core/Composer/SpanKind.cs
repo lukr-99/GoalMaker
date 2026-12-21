@@ -12,4 +12,5 @@ public enum SpanKind
     Priority,
     Idea,
     Command,
+    Length,
 }

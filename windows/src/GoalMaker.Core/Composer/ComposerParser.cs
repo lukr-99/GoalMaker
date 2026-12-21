@@ -119,6 +119,8 @@ public static partial class ComposerParser
         var date = Last(SpanKind.Date)?.Date;
         var time = Last(SpanKind.Time)?.Time;
         var repeat = Last(SpanKind.Repeat)?.Repeat;
+        // A range names a length too; of several the one furthest right wins (docs/composer.md).
+        var length = accepted.Where(p => p.Length is not null).OrderByDescending(p => p.Start).FirstOrDefault()?.Length;
         var earliest = time is { } t && date is null && today.ToDateTime(t) < now ? today.AddDays(1) : today;
         var planned = date ?? repeat?.FirstOccurrence(earliest) ?? (time is not null ? earliest : null);
 
@@ -149,7 +151,8 @@ public static partial class ComposerParser
             markers.Any(m => m?.Kind == SpanKind.Idea),
             repeat?.Rule(planned ?? today),
             null,
-            spans);
+            spans,
+            length);
     }
 
     private static ComposerDraft? Command(string line)
@@ -244,6 +247,16 @@ public static partial class ComposerParser
             yield return new Phrase(SpanKind.Time, start, timeEnd, Time: time);
         }
 
+        if (RangeAt(tokens, start) is var (rangeEnd, from, minutes))
+        {
+            yield return new Phrase(SpanKind.Time, start, rangeEnd, Time: from, Length: minutes);
+        }
+
+        if (LengthAt(tokens, start) is var (lengthEnd, lasts))
+        {
+            yield return new Phrase(SpanKind.Length, start, lengthEnd, Length: lasts);
+        }
+
         if (DateAt(tokens, start, today, allowOn: true) is var (dateEnd, date))
         {
             yield return new Phrase(SpanKind.Date, start, dateEnd, Date: date);
@@ -300,6 +313,73 @@ public static partial class ComposerParser
         }
 
         return null;
+    }
+
+    // "14-15:30", "3-4pm", "at 23:00-1:30": a start and how long. Bare numbers ("chapters 3-5") are text.
+    private static (int End, TimeOnly Time, int Length)? RangeAt(List<Token> tokens, int start)
+    {
+        var at = Word(tokens, start) == "at" ? start + 1 : start;
+        if (Word(tokens, at) is not { } word || Range().Match(word) is not { Success: true } range)
+        {
+            return null;
+        }
+
+        if (!range.Groups[2].Success && !range.Groups[3].Success && !range.Groups[5].Success && !range.Groups[6].Success)
+        {
+            return null;
+        }
+
+        // A lone am or pm at the end speaks for the start too.
+        var half = range.Groups[3].Success ? range.Groups[3].Value : range.Groups[6].Value;
+        if (ClockOf(range.Groups[1], range.Groups[2], half) is not { } from || ClockOf(range.Groups[4], range.Groups[5], range.Groups[6].Value) is not { } to)
+        {
+            return null;
+        }
+
+        var minutes = ((int)(to - from).TotalMinutes + DialRules.Day) % DialRules.Day;
+        return minutes >= DialRules.MinLength ? (at + 1, from, minutes) : null;
+    }
+
+    private static TimeOnly? ClockOf(Group hourText, Group minuteText, string half)
+    {
+        var hour = Number(hourText);
+        var minute = minuteText.Success ? Number(minuteText) : 0;
+        if (half.Length > 0)
+        {
+            return TwelveHour(hour, minute, half);
+        }
+
+        return hour <= 23 && minute <= 59 ? new TimeOnly(hour, minute) : null;
+    }
+
+    // "45m", "90min", "2h", "1.5h", "1h30", with "for" before it if the owner likes.
+    private static (int End, int Length)? LengthAt(List<Token> tokens, int start)
+    {
+        var at = Word(tokens, start) == "for" ? start + 1 : start;
+        if (Word(tokens, at) is not { } word)
+        {
+            return null;
+        }
+
+        double minutes;
+        if (Hours().Match(word) is { Success: true } hours)
+        {
+            minutes = Math.Round(double.Parse(hours.Groups[1].Value.Replace(',', '.'), CultureInfo.InvariantCulture) * 60, MidpointRounding.AwayFromZero);
+        }
+        else if (HoursMinutes().Match(word) is { Success: true } both)
+        {
+            minutes = Number(both.Groups[1]) * 60 + Number(both.Groups[2]);
+        }
+        else if (Minutes().Match(word) is { Success: true } only)
+        {
+            minutes = Number(only.Groups[1]);
+        }
+        else
+        {
+            return null;
+        }
+
+        return minutes is >= DialRules.MinLength and <= DialRules.Day ? (at + 1, (int)minutes) : null;
     }
 
     private static TimeOnly? TwelveHour(int hour, int minute, string suffix)
@@ -527,6 +607,18 @@ public static partial class ComposerParser
     [GeneratedRegex(@"^[0-9]{1,2}\z", RegexOptions.CultureInvariant)]
     private static partial Regex HourOnly();
 
+    [GeneratedRegex(@"^([0-9]{1,2})(?::([0-5][0-9]))?(am|pm)?[-–]([0-9]{1,2})(?::([0-5][0-9]))?(am|pm)?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Range();
+
+    [GeneratedRegex(@"^([0-9]{1,2}(?:[.,][0-9]+)?)h\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Hours();
+
+    [GeneratedRegex(@"^([0-9]{1,2})h([0-5]?[0-9])(?:m|min)?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex HoursMinutes();
+
+    [GeneratedRegex(@"^([0-9]{1,4})(?:m|min)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Minutes();
+
     [GeneratedRegex(@"^([0-9]{4})-([0-9]{2})-([0-9]{2})\z", RegexOptions.CultureInvariant)]
     private static partial Regex IsoDate();
 
@@ -558,5 +650,5 @@ public static partial class ComposerParser
 
     private sealed record Marker(SpanKind Kind, string Name);
 
-    private sealed record Phrase(SpanKind Kind, int Start, int End, DateOnly? Date = null, TimeOnly? Time = null, RepeatPattern? Repeat = null);
+    private sealed record Phrase(SpanKind Kind, int Start, int End, DateOnly? Date = null, TimeOnly? Time = null, RepeatPattern? Repeat = null, int? Length = null);
 }

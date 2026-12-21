@@ -22,6 +22,7 @@ public sealed class TaskList
     // The server gives an item its number (docs/projects.md, "Item ids"); this app only reads it.
     private const string ItemNumber = "item_number";
     private const string FocusPosition = "focus_position";
+    private const string Duration = "duration_minutes";
     private static readonly TimeOnly Noon = new(12, 0);
     private const int MaxTitle = 500;
     private const int MaxNotes = 20_000;
@@ -146,6 +147,7 @@ public sealed class TaskList
                 ["board_column"] = projectId is null ? null : ProjectRules.ColumnFor(itemType),
                 // Anything typed into an app is the owner's (docs/projects.md).
                 ["made_by"] = ProjectRules.Owner,
+                [Duration] = draft.Length,
             });
             if (task is null)
             {
@@ -270,6 +272,53 @@ public sealed class TaskList
         row["planned_date"] = day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         row["planned_time"] = day is null ? null : time?.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
     });
+
+    /// <summary>How long the task takes (docs/day-dial.md), 5 to 1440 minutes, or null for no length.</summary>
+    public void SetLength(string id, int? minutes) => Change(id, row => row[Duration] = minutes is { } value ? Math.Clamp(value, DialRules.MinLength, DialRules.Day) : null);
+
+    /// <summary>The tasks as they are now, for <see cref="Restore(TaskSnapshot)"/> to put back exactly (the Day Dial's undo).</summary>
+    public TaskSnapshot Snapshot(IEnumerable<string> ids) =>
+        new([.. ids.Distinct(StringComparer.Ordinal).Select(id => replica.Get(Table, id)).OfType<JsonObject>().Select(row => (JsonObject)row.DeepClone())]);
+
+    /// <summary>
+    /// Puts back the plan, length, status and priority the snapshot holds. A task that was open and has
+    /// since been finished takes back the next occurrence that finishing made, if that is still open.
+    /// </summary>
+    public void Restore(TaskSnapshot snapshot)
+    {
+        var changed = false;
+        replica.InTransaction(() =>
+        {
+            foreach (var before in snapshot.Rows)
+            {
+                var id = (string)before[SyncedTable.Id]!;
+                if (replica.Get(Table, id) is not { } row)
+                {
+                    continue;
+                }
+
+                var reopens = (string?)row["status"] != "open" && (string?)before["status"] == "open";
+                foreach (var column in TaskSnapshot.Columns)
+                {
+                    row[column] = before[column]?.DeepClone();
+                }
+
+                replica.Queue(Table, row);
+                if (reopens && replica.Get(Table, Occurrences.SuccessorId(id)) is { } next
+                    && next[SyncedTable.DeletedAt] is null && (string?)next["status"] == "open")
+                {
+                    next[SyncedTable.DeletedAt] = rows.Timestamp();
+                    replica.Queue(Table, next);
+                }
+
+                changed = true;
+            }
+        });
+        if (changed)
+        {
+            requestSync();
+        }
+    }
 
     public void SetDeadline(string id, DateOnly? day) => Change(id, row => row["deadline"] = day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
@@ -533,6 +582,7 @@ public sealed class TaskList
             [GoalId] = GoalFor(current.GoalId, day),
             // Whoever made the series made its next occurrence too.
             ["made_by"] = current.MadeBy,
+            [Duration] = current.DurationMinutes,
         });
         if (next is null)
         {
@@ -626,7 +676,13 @@ public sealed class TaskList
             System.Text.Json.Nodes.JsonValue value when value.TryGetValue<int>(out var number) => number,
             _ => null,
         },
-        FocusPosition: row[FocusPosition] is System.Text.Json.Nodes.JsonValue fp && fp.TryGetValue<double>(out var fpos) ? fpos : null);
+        FocusPosition: row[FocusPosition] is System.Text.Json.Nodes.JsonValue fp && fp.TryGetValue<double>(out var fpos) ? fpos : null,
+        DurationMinutes: row[Duration] switch
+        {
+            System.Text.Json.Nodes.JsonValue value when value.TryGetValue<long>(out var minutes) => (int)minutes,
+            System.Text.Json.Nodes.JsonValue value when value.TryGetValue<int>(out var minutes) => minutes,
+            _ => null,
+        });
 
     public void SetFocusPosition(string id, double? position) => Change(id, row =>
     {

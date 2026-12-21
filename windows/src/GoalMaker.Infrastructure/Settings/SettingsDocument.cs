@@ -22,6 +22,14 @@ public sealed record SettingsDocument
 
     public int DayStartHour { get; init; } = PlanningDay.DefaultStartHour;
 
+    public TimeOnly DialWake { get; init; } = DialOptions.Default.Wake;
+
+    public TimeOnly DialBed { get; init; } = DialOptions.Default.Bed;
+
+    public int DialSnap { get; init; } = DialOptions.Default.Snap;
+
+    public bool DialMakeRoom { get; init; } = DialOptions.Default.MakeRoom;
+
     public TimeOnly QuietHoursStart { get; init; }
 
     public TimeOnly QuietHoursEnd { get; init; }
