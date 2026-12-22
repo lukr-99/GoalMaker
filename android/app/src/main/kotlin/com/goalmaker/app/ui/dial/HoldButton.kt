@@ -69,8 +69,10 @@ fun HoldButton(label: String, spoken: String, onDone: () -> Unit, modifier: Modi
                     while (true) {
                         val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                         if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop * 2) moved = true
+                        val cancelled = change.isConsumed
                         change.consume()
                         if (!change.pressed) {
+                            if (cancelled) break
                             val release = DialRules.release(moved, completable = true, heldMs = change.uptimeMillis - down.uptimeMillis)
                             if (release == DialRules.Release.COMPLETE) {
                                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)

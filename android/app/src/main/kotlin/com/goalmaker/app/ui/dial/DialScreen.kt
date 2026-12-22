@@ -223,7 +223,8 @@ fun DialScreen(
                     val held = drag
                     DialRing(
                         state = state,
-                        drag = held,
+                        // Over a drop target the ring shows the block where it was: the drop saves no time.
+                        drag = if (over == null) held else held?.copy(moved = false),
                         ghostColor = held?.let { d -> state.tray.firstOrNull { it.id == d.id }?.let(::colorOf) } ?: colors.primary,
                         blockColor = { colorOf(it.task) },
                         onPick = viewModel::pick,
@@ -240,7 +241,14 @@ fun DialScreen(
                         onDragEnd = ::dropped,
                         onCoordinates = { ring = it },
                         modifier = Modifier.widthIn(max = 440.dp),
-                    ) { Centre(state, held) }
+                    ) {
+                        val target = when (over) {
+                            DialRules.Release.TOMORROW -> if (state.face == DialFace.TODAY) R.string.lists_tomorrow else R.string.lists_today
+                            DialRules.Release.UNTIME -> R.string.dial_no_time
+                            else -> null
+                        }
+                        Centre(state, held, target?.let { stringResource(it) })
+                    }
                 }
                 if (state.face == DialFace.TOMORROW) item(key = "plan") {
                     Button(onClick = onOpenPlan, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -275,6 +283,7 @@ fun DialScreen(
                                         onLift = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
                                         onDrag = { point, moved -> trayDrag(task, point, moved) },
                                         onDragEnd = { drag?.takeIf { it.id == task.id }?.let(::dropped) },
+                                        onDragCancel = { drag?.takeIf { it.id == task.id }?.let { dropped(it.copy(moved = false)) } },
                                     )
                                 }
                             }
@@ -339,13 +348,14 @@ fun DialScreen(
 
 // The middle of the ring: the block in the hand, the picked task, or how full the day is.
 @Composable
-private fun Centre(state: DialUiState, drag: DialDrag?) {
+private fun Centre(state: DialUiState, drag: DialDrag?, target: String?) {
     val colors = AppTheme.colors
     val picked = state.picked
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 180.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
         val big = MaterialTheme.typography.headlineSmall
         val small = MaterialTheme.typography.bodyMedium
         when {
+            target != null -> Text(target, style = big, color = colors.text)
             drag != null && (drag.kind != DialDragKind.NEW || drag.onRing) -> {
                 Text(DialLabels.time(drag.start), style = big, color = colors.text)
                 Text(stringResource(R.string.dial_until, DialLabels.time(drag.start + drag.length), lengthLabel(drag.length)), style = small, color = colors.textMuted)
@@ -410,12 +420,14 @@ private fun TrayChip(
     onLift: () -> Unit,
     onDrag: (Offset, Boolean) -> Unit,
     onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit,
 ) {
     val colors = AppTheme.colors
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val drag by rememberUpdatedState(onDrag)
     val end by rememberUpdatedState(onDragEnd)
     val lift by rememberUpdatedState(onLift)
+    val cancel by rememberUpdatedState(onDragCancel)
     Surface(
         color = colors.surface,
         contentColor = colors.text,
@@ -439,7 +451,7 @@ private fun TrayChip(
                         coordinates?.let { drag(it.localToRoot(change.position), travelled > viewConfiguration.touchSlop) }
                     },
                     onDragEnd = { end() },
-                    onDragCancel = { end() },
+                    onDragCancel = { cancel() },
                 )
             },
     ) {

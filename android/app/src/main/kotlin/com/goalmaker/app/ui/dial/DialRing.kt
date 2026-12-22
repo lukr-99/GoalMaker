@@ -273,7 +273,7 @@ private suspend fun PointerInputScope.ringGestures(
         var drag = DialDrag(picked.id, edge, picked.start, picked.length, (if (edge == DialDragKind.START) picked.start else picked.end).toFloat())
         var last = g.minute(down.position, current.startHour)
         var travelled = 0f
-        follow(down) { change ->
+        val lifted = follow(down) { change ->
             travelled += change.positionChange().getDistance()
             val minute = g.minute(change.position, current.startHour)
             val raw = drag.raw + shortest(last, minute)
@@ -291,7 +291,7 @@ private suspend fun PointerInputScope.ringGestures(
             }
             onDrag(drag, root(change.position))
         }
-        onDragEnd(drag)
+        onDragEnd(if (lifted) drag else drag.copy(moved = false))
         return@awaitEachGesture
     }
 
@@ -331,7 +331,7 @@ private suspend fun PointerInputScope.ringGestures(
     var last = g.minute(down.position, current.startHour)
     var travelled = 0f
     onDrag(drag, root(down.position))
-    follow(down) { change ->
+    val lifted = follow(down) { change ->
         travelled += change.positionChange().getDistance()
         val minute = g.minute(change.position, current.startHour)
         val raw = drag.raw + shortest(last, minute)
@@ -345,16 +345,19 @@ private suspend fun PointerInputScope.ringGestures(
         drag = drag.copy(raw = raw, start = start, moved = moved)
         onDrag(drag, root(change.position))
     }
-    onDragEnd(drag)
+    // A cancelled touch (a call, a system swipe) saves nothing.
+    onDragEnd(if (lifted) drag else drag.copy(moved = false))
 }
 
-// Every move of the finger until it lifts, kept from the list underneath.
-private suspend fun AwaitPointerEventScope.follow(down: PointerInputChange, onMove: (PointerInputChange) -> Unit) {
+// Every move of the finger until it lifts, kept from the list underneath. False when the touch was
+// cancelled, which arrives as a lift that is already consumed.
+private suspend fun AwaitPointerEventScope.follow(down: PointerInputChange, onMove: (PointerInputChange) -> Unit): Boolean {
     while (true) {
-        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return false
         if (!change.pressed) {
+            val lifted = !change.isConsumed
             change.consume()
-            return
+            return lifted
         }
         onMove(change)
         change.consume()
