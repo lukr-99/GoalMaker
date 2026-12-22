@@ -90,6 +90,7 @@ class TaskList(
                         ),
                     // Anything typed into an app is the owner's (docs/projects.md).
                     "made_by" to JsonPrimitive(ProjectRules.OWNER),
+                    "duration_minutes" to (draft.durationMinutes?.let(::JsonPrimitive) ?: JsonNull),
                 ),
             ) ?: return@inTransaction null
             val placed = if (draft.repeat != null) JsonObject(task + (SERIES_ID to task.getValue(SyncedTable.ID))) else task
@@ -146,6 +147,31 @@ class TaskList(
         }
         requestSync()
         return true
+    }
+
+    /** How long the task takes, held to 5 to 1440 minutes; null takes the length off. */
+    fun setDuration(id: String, minutes: Int?) = change(id) { row ->
+        row["duration_minutes"] = minutes?.let { JsonPrimitive(it.coerceIn(5, 1440)) } ?: JsonNull
+    }
+
+    /** The task's row as stored, for an undo that puts it back exactly (docs/day-dial.md). */
+    fun snapshot(id: String): JsonObject? = replica.get(TABLE, id)
+
+    /**
+     * Puts the day, time, length and state of rows [snapshot] took back as they were, in one
+     * transaction. A task finished since then is reopened first, which takes back the occurrence a
+     * repeating one made. Anything else changed meanwhile stays.
+     */
+    fun putBack(rows: List<JsonObject>) {
+        replica.inTransaction {
+            rows.forEach { before ->
+                val id = before.text(SyncedTable.ID) ?: return@forEach
+                if (before.text("status") == "open" && replica.get(TABLE, id)?.text("status") != "open") reopen(id) {}
+                val now = replica.get(TABLE, id) ?: return@forEach
+                replica.queue(TABLE, JsonObject(now + before.filterKeys { it in UNDOABLE }))
+            }
+        }
+        requestSync()
     }
 
     fun setTopPriority(id: String, top: Boolean) = change(id) { row -> row["top_priority"] = JsonPrimitive(top) }
@@ -289,6 +315,7 @@ class TaskList(
                 GOAL_ID to (goalFor(current.goalId, day)?.let(::JsonPrimitive) ?: JsonNull),
                 // Whoever made the series made its next occurrence too.
                 "made_by" to JsonPrimitive(current.madeBy),
+                "duration_minutes" to (current.durationMinutes?.let(::JsonPrimitive) ?: JsonNull),
             ),
         ) ?: return
         replica.queue(TABLE, next)
@@ -440,6 +467,7 @@ class TaskList(
         boardArchivedAt = row.text(BOARD_ARCHIVED_AT),
         itemNumber = (row[ITEM_NUMBER] as? JsonPrimitive)?.intOrNull,
         focusPosition = (row[FOCUS_POSITION] as? JsonPrimitive)?.doubleOrNull,
+        durationMinutes = (row["duration_minutes"] as? JsonPrimitive)?.intOrNull,
     )
 
     private companion object {
@@ -452,6 +480,10 @@ class TaskList(
         const val ITEM_NUMBER = "item_number"
         const val FOCUS_POSITION = "focus_position"
         val NOON: LocalTime = LocalTime.NOON
+        val UNDOABLE = setOf(
+            "planned_date", "planned_time", "duration_minutes", "moved_count", "status", "completed_at",
+            "top_priority", "board_column", BOARD_ARCHIVED_AT,
+        )
         const val MAX_TITLE = 500
         const val MAX_NOTES = 20_000
         val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")

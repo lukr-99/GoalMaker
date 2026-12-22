@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.outlined.Timelapse
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -269,6 +270,7 @@ private fun PreviewChip(chip: ComposerChip, onRemove: (ComposerChip) -> Unit) {
 private fun icon(kind: SpanKind): ImageVector = when (kind) {
     SpanKind.DATE -> Icons.Outlined.Event
     SpanKind.TIME -> Icons.Outlined.Schedule
+    SpanKind.LENGTH -> Icons.Outlined.Timelapse
     SpanKind.REPEAT -> Icons.Outlined.Repeat
     SpanKind.TAG -> Icons.Outlined.Tag
     SpanKind.PRIORITY -> Icons.Outlined.Flag

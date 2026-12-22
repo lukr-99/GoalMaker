@@ -19,4 +19,6 @@ data class ComposerDraft(
     val repeat: String? = null,
     val command: ComposerCommand? = null,
     val spans: List<ComposerSpan> = emptyList(),
+    /** How long the task takes, 5 to 1440 minutes, or null when the line names no length. */
+    val durationMinutes: Int? = null,
 )

@@ -26,6 +26,11 @@ object ComposerParser {
     private val dayOfMonth = Regex("(\\d{1,2})(st|nd|rd|th)?")
     private val ordinal = Regex("(\\d{1,2})(st|nd|rd|th)")
     private val count = Regex("\\d{1,3}")
+    private val hours = Regex("(\\d{1,2}(?:[.,]\\d{1,2})?)h")
+    private val hoursAndMinutes = Regex("(\\d{1,2})h([0-5]?\\d)(?:m|min)?")
+    private val minutesOnly = Regex("(\\d{1,4})(?:m|min)")
+    private val range = Regex("(\\d{1,2})(?::(\\d{2}))?(am|pm)?[-–](\\d{1,2})(?::(\\d{2}))?(am|pm)?")
+    private val LENGTHS = 5..1440
 
     private val weekdays = mapOf(
         "monday" to DayOfWeek.MONDAY, "mon" to DayOfWeek.MONDAY,
@@ -52,7 +57,7 @@ object ComposerParser {
         val markers = tokens.map(::marker)
         val candidates = tokens.indices.flatMap { start -> phrasesAt(tokens, start, today) }
 
-        // Dates, times and repeats count in the line's tail, then at its start (docs/composer.md).
+        // Dates, times, lengths and repeats count in the line's tail, then at its start (docs/composer.md).
         val accepted = mutableListOf<Phrase>()
         var index = tokens.lastIndex
         while (index >= 0) {
@@ -86,6 +91,8 @@ object ComposerParser {
         val date = last(SpanKind.DATE) { it.date }
         val time = last(SpanKind.TIME) { it.time }
         val repeat = last(SpanKind.REPEAT) { it.repeat }
+        // A range carries a length of its own, so the last phrase with one wins, whatever its kind.
+        val length = accepted.filter { it.minutes != null }.maxByOrNull { it.start }?.minutes
         val earliest = if (time != null && date == null && LocalDateTime.of(today, time).isBefore(now)) today.plusDays(1) else today
         val planned = date ?: repeat?.firstOccurrence(earliest) ?: earliest.takeIf { time != null }
 
@@ -106,6 +113,7 @@ object ComposerParser {
             idea = markers.any { it?.kind == SpanKind.IDEA },
             repeat = repeat?.rule(planned ?: today),
             spans = spans.sortedBy { it.start },
+            durationMinutes = length,
         )
     }
 
@@ -143,6 +151,7 @@ object ComposerParser {
         val date: LocalDate? = null,
         val time: LocalTime? = null,
         val repeat: Repeat? = null,
+        val minutes: Int? = null,
     )
 
     private fun tokenize(line: String): List<Token> {
@@ -181,6 +190,8 @@ object ComposerParser {
         fun word(i: Int) = tokens.getOrNull(i)?.word
         val found = mutableListOf<Phrase>()
         time(tokens, start)?.let { (end, time) -> found += Phrase(SpanKind.TIME, start, end, time = time) }
+        range(tokens, start)?.let { found += it }
+        length(tokens, start)?.let { (end, minutes) -> found += Phrase(SpanKind.LENGTH, start, end, minutes = minutes) }
         date(tokens, start, today, allowOn = true)?.let { (end, date) -> found += Phrase(SpanKind.DATE, start, end, date = date) }
         repeat(tokens, start, ::word)?.let { (end, repeat) -> found += Phrase(SpanKind.REPEAT, start, end, repeat = repeat) }
         return found
@@ -209,6 +220,38 @@ object ComposerParser {
             return twelveHour(first.toInt(), 0, suffix)?.let { at + 2 to it }
         }
         return null
+    }
+
+    /** "45m", "1.5h", "1h30", each maybe after "for"; outside 5 minutes to a day it stays text. */
+    private fun length(tokens: List<Token>, start: Int): Pair<Int, Int>? {
+        val at = if (tokens.getOrNull(start)?.word == "for") start + 1 else start
+        val word = tokens.getOrNull(at)?.word ?: return null
+        val minutes = hours.matchEntire(word)?.let { Math.round(it.groupValues[1].replace(',', '.').toDouble() * 60).toInt() }
+            ?: hoursAndMinutes.matchEntire(word)?.let { it.groupValues[1].toInt() * 60 + it.groupValues[2].toInt() }
+            ?: minutesOnly.matchEntire(word)?.let { it.groupValues[1].toInt() }
+            ?: return null
+        return if (minutes in LENGTHS) at + 1 to minutes else null
+    }
+
+    /**
+     * "14-15:30" or "3-4pm", maybe after "at": a time and a length. One side needs minutes or am/pm, so
+     * "chapters 3-5" stays a title; a range that ends before it starts runs over midnight.
+     */
+    private fun range(tokens: List<Token>, start: Int): Phrase? {
+        val at = if (tokens.getOrNull(start)?.word == "at") start + 1 else start
+        val match = tokens.getOrNull(at)?.word?.let(range::matchEntire) ?: return null
+        val (startHour, startMinute, startHalf, endHour, endMinute, endHalf) = match.destructured
+        if (startMinute.isEmpty() && startHalf.isEmpty() && endMinute.isEmpty() && endHalf.isEmpty()) return null
+        val from = clock(startHour.toInt(), startMinute, startHalf.ifEmpty { endHalf }) ?: return null
+        val to = clock(endHour.toInt(), endMinute, endHalf) ?: return null
+        val minutes = (to.toSecondOfDay() / 60 - from.toSecondOfDay() / 60 + 1440) % 1440
+        return if (minutes in LENGTHS) Phrase(SpanKind.TIME, start, at + 1, time = from, minutes = minutes) else null
+    }
+
+    private fun clock(hour: Int, minuteText: String, half: String): LocalTime? {
+        val minute = minuteText.ifEmpty { "0" }.toInt()
+        if (half.isNotEmpty()) return twelveHour(hour, minute, half)
+        return if (hour <= 23 && minute <= 59) LocalTime.of(hour, minute) else null
     }
 
     private fun twelveHour(hour: Int, minute: Int, suffix: String): LocalTime? {
