@@ -1,100 +1,73 @@
 package com.goalmaker.app.ui.settings
 
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.goalmaker.app.application.planning.WhyFrequency
 import com.goalmaker.app.R
 import com.goalmaker.app.application.auth.UnlockAvailability
 import com.goalmaker.app.application.planning.AreaItem
 import com.goalmaker.app.application.planning.DndBreakthrough
 import com.goalmaker.app.application.planning.TagItem
+import com.goalmaker.app.application.planning.WhyFrequency
 import com.goalmaker.app.application.update.InstallResult
 import com.goalmaker.app.application.update.UpdateCheckResult
 import com.goalmaker.app.application.update.UpdateRequest
 import com.goalmaker.app.domain.planning.PlanningDay
 import com.goalmaker.app.domain.planning.QuietHours
-import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.planning.ReviewReminder
 import com.goalmaker.app.domain.planning.RitualReminder
 import com.goalmaker.app.domain.problems.Problem
 import com.goalmaker.app.domain.problems.ProblemRules
+import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.settings.ReduceMotion
 import com.goalmaker.app.domain.settings.SettingsFieldRules
-import com.goalmaker.app.domain.settings.SettingsPageRules
 import com.goalmaker.app.domain.settings.ThemeMode
 import com.goalmaker.app.ui.components.GoalMakerLogo
-import com.goalmaker.app.ui.components.ScreenTitle
 import com.goalmaker.app.ui.theme.AppTheme
 import java.time.DayOfWeek
 import java.time.Instant
@@ -103,33 +76,19 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 /**
- * Settings (docs/design/spec.md, Settings): a scrolling page of section cards, each a title, a
- * one-line description and rows from the row kit, with a sticky chip row to jump between them. The
- * crowded groups are pages of their own ([SettingsPage]): on the main page their card is one row
- * that opens the page, which shows the same cards in full.
- * Every change saves at once and says so next to its control. A jump (a chip, or the update
- * notification landing on Updates) scrolls there and lights the card up; scrolling into a section
- * by hand gives a quieter hint once the page is still.
+ * Settings (docs/design/spec.md, Settings): a list of categories, each with a line that says what it
+ * is set to now, and a page for each. Problems sit above the list while there are some. On a phone the
+ * list and a page take turns, and Back from a page returns to the list where it was; from 720 dp they
+ * sit side by side. Every change saves at once and says so next to its control. The update
+ * notification opens Updates straight away, and so does the gear while its mark stands for an update.
  */
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    /** Which page of Settings this is; the main one by default. */
-    page: SettingsPage = SettingsPage.MAIN,
-    /** Opens one of the pages a main-page card links to. */
-    onOpenPage: (SettingsPage) -> Unit = {},
     onOpenAreas: () -> Unit,
     onOpenConnector: () -> Unit = {},
     onOpenPcSignIn: () -> Unit = {},
@@ -137,10 +96,12 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit = {},
     problems: List<Problem> = emptyList(),
     onProblemsRead: () -> Unit = {},
-    /** What the update notification asked for: Settings jumps to Updates, and Install starts. */
+    /** What the update notification asked for: Settings opens Updates, and Install starts. */
     updateRequest: UpdateRequest? = null,
     onUpdateRequestHandled: () -> Unit = {},
-    /** The areas in use and the tags, shown in their own section with the way to the full manager. */
+    /** Whether the gear wears the update mark, which opens Settings on Updates. */
+    updateMarked: Boolean = false,
+    /** The areas in use and the tags, shown on their own page with the way to the full manager. */
     areas: List<AreaItem> = emptyList(),
     tags: List<TagItem> = emptyList(),
     /** Opens the system page that lets important reminders through Do Not Disturb, or not. */
@@ -148,221 +109,109 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val saved by viewModel.saved.counts.collectAsStateWithLifecycle()
-    // Opening Settings is reading them, so the mark on the gear goes (docs/problems.md).
-    LaunchedEffect(Unit) { onProblemsRead() }
-    val sections = SettingsSections.visible(hasProblems = problems.isNotEmpty(), devBuild = state.appInfo.isDevBuild, page = page)
-    val scroll = rememberScrollState()
-    // Where each section's card starts in the scrolling column, measured as it is placed.
-    val tops = remember { mutableStateMapOf<SettingsSection, Int>() }
-    val density = LocalDensity.current
-    val line = with(density) { SettingsPageRules.CURRENT_LINE.dp.roundToPx() }
-    val reduced by rememberUpdatedState(AppTheme.reduceMotion)
-    val highlighter = remember { SectionHighlighter<SettingsSection> { reduced } }
-    val current by remember(sections) {
-        derivedStateOf { SettingsSections.current(sections, tops, scroll.value, scroll.maxValue, line, highlighter.pinned) }
-    }
-    val titleFocus = remember { SettingsSection.entries.associateWith { FocusRequester() } }
-    val scope = rememberCoroutineScope()
-    var jumpJob by remember { mutableStateOf<Job?>(null) }
-
-    // Scrolls to [section] in 250 to 450 ms (instant with reduce motion), then lights it up and
-    // moves focus to its title. A finger on the page stops it, and then no hint plays.
-    suspend fun jumpTo(section: SettingsSection) {
-        // The cards are measured on the first frame; a deep link waits for the one it wants.
-        val top = tops[section] ?: snapshotFlow { tops[section] }.filterNotNull().first()
-        val target = top.coerceIn(0, scroll.maxValue)
-        val distance = with(density) { abs(target - scroll.value).toDp().value.roundToInt() }
-        highlighter.jumpStarted(section)
-        val millis = SettingsPageRules.jumpScrollMillis(distance, reduced)
-        try {
-            if (millis == 0) scroll.scrollTo(target) else scroll.animateScrollTo(target, tween(millis, easing = LinearOutSlowInEasing))
-        } catch (stopped: CancellationException) {
-            highlighter.jumpCancelled(section)
-            throw stopped
-        }
-        highlighter.jumpLanded(section)
-        runCatching { titleFocus.getValue(section).requestFocus() }
-    }
-
-    fun jump(section: SettingsSection) {
-        jumpJob?.cancel()
-        jumpJob = scope.launch { jumpTo(section) }
-    }
+    val categories = SettingsCategory.visible(devBuild = state.appInfo.isDevBuild)
+    var open by rememberSaveable { mutableStateOf(SettingsCategory.landing(updateRequest, problems.isNotEmpty(), updateMarked)) }
 
     LaunchedEffect(updateRequest) {
-        // Only the page that holds Updates answers the update notification.
-        val target = SettingsSections.target(updateRequest)?.takeIf { page == SettingsSections.UPDATE_PAGE && it in sections }
-            ?: return@LaunchedEffect
-        jump(target)
+        open = SettingsCategory.target(updateRequest) ?: return@LaunchedEffect
         if (updateRequest == UpdateRequest.INSTALL) viewModel.installRequested()
         onUpdateRequestHandled()
     }
-    LaunchedEffect(Unit) {
-        highlighter.opened(snapshotFlow { current.takeIf { tops.isNotEmpty() } }.filterNotNull().first())
+
+    val copy = settingsCopy()
+    val list: @Composable (SettingsListRows) -> Unit = { rows ->
+        // Seeing the list is reading the problems, so the mark on the gear goes (docs/problems.md).
+        LaunchedEffect(Unit) { onProblemsRead() }
+        if (problems.isNotEmpty()) ProblemsCard(problems)
+        SettingsCategoryList(
+            rows = rows,
+            summary = { SettingsSummary.of(it, state, areas.size, tags.size, copy) },
+            attention = { SettingsSummary.needsAttention(it, state) },
+        )
     }
-    // The owner's own scrolling: it lets go of a landed jump, and once the page has been still for
-    // a moment the section that ended current gets the scroll hint.
-    LaunchedEffect(Unit) {
-        snapshotFlow { scroll.isScrollInProgress }.collectLatest { moving ->
-            if (moving) {
-                highlighter.scrolledByHand()
-            } else {
-                delay(SettingsPageRules.SCROLL_HINT_IDLE_MILLIS)
-                highlighter.settled(current)
+    val page: @Composable (SettingsCategory) -> Unit = { category ->
+        SettingsCard {
+            when (category) {
+                SettingsCategory.ACCOUNT -> AccountRows(state, saved, viewModel, onOpenPcSignIn)
+                SettingsCategory.APPEARANCE -> AppearanceRows(state, saved, viewModel)
+                SettingsCategory.PLANNING -> PlanningRows(state, saved, viewModel, onOpenDndSettings)
+                SettingsCategory.DAY_DIAL -> DialRows(state.dial, saved, viewModel::setDial)
+                SettingsCategory.AREAS -> AreasAndTagsCard(areas = areas, tags = tags, onOpenAreas = onOpenAreas)
+                SettingsCategory.CLAUDE -> ClaudeRows(onOpenConnector, onOpenActivity)
+                SettingsCategory.DATA -> BackupCard(viewModel, state.backup)
+                SettingsCategory.UPDATES -> UpdatesRows(state, viewModel)
+                SettingsCategory.ABOUT -> AboutRows(state, onOpenAbout)
+                SettingsCategory.DEVELOPER -> DeveloperRows(state, viewModel)
             }
         }
     }
 
-    fun Modifier.section(section: SettingsSection) = onPlaced { tops[section] = it.positionInParent().y.roundToInt() }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            MediumFlexibleTopAppBar(
-                title = { ScreenTitle(stringResource(page.title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                // The keyboard shrinks the page, so the field being typed in can scroll above it.
-                .consumeWindowInsets(padding)
-                .imePadding(),
-        ) {
-            if (SettingsSections.showChips(sections)) {
-                SectionChips(sections = sections, current = current, onJump = ::jump)
-            }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(scroll)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                val hint = highlighter.hint
-                sections.forEach { section ->
-                    key(section) {
-                        SettingsCard(section, hint, titleFocus.getValue(section), Modifier.section(section)) {
-                            val opens = SettingsPage.opens(section).takeIf { page == SettingsPage.MAIN }
-                            if (opens != null) {
-                                PageLink(opens, section, onOpenPage)
-                            } else when (section) {
-                                SettingsSection.PROBLEMS -> problems.forEachIndexed { index, problem ->
-                                    if (index > 0) RowDivider()
-                                    ProblemRow(problem)
-                                }
-                                SettingsSection.ACCOUNT -> AccountRows(state, saved, viewModel, onOpenPcSignIn)
-                                SettingsSection.APPEARANCE -> AppearanceRows(state, saved, viewModel)
-                                SettingsSection.PLANNING -> PlanningRows(state, saved, viewModel, onOpenDndSettings)
-                                SettingsSection.AREAS -> AreasAndTagsCard(areas = areas, tags = tags, onOpenAreas = onOpenAreas)
-                                SettingsSection.CLAUDE -> {
-                                    LinkRow(
-                                        stringResource(R.string.connector_open),
-                                        stringResource(R.string.connector_open_hint),
-                                        external = false,
-                                        onClick = onOpenConnector,
-                                    )
-                                    RowDivider()
-                                    LinkRow(
-                                        stringResource(R.string.activity_open),
-                                        stringResource(R.string.activity_open_hint),
-                                        external = false,
-                                        onClick = onOpenActivity,
-                                    )
-                                }
-                                SettingsSection.DATA -> BackupCard(viewModel, state.backup)
-                                SettingsSection.UPDATES -> UpdatesRows(state, viewModel)
-                                SettingsSection.ABOUT -> {
-                                    LinkRow(
-                                        stringResource(R.string.about_open),
-                                        stringResource(R.string.about_open_hint),
-                                        external = false,
-                                        onClick = onOpenAbout,
-                                    )
-                                    RowDivider()
-                                    InfoRow(stringResource(R.string.settings_version), state.appInfo.versionName)
-                                    RowDivider()
-                                    InfoRow(stringResource(R.string.settings_backend), state.appInfo.backend.url)
-                                }
-                                SettingsSection.DEVELOPER -> DeveloperRows(state, viewModel)
-                            }
-                        }
-                    }
-                }
-            }
+    SettingsPanes(open = open, onOpen = { open = it }, categories = categories, onBack = onBack, list = list, page = page)
+}
+
+/** What went wrong lately, above the list for as long as there is something (docs/problems.md). */
+@Composable
+private fun ProblemsCard(problems: List<Problem>) {
+    SettingsCard(Modifier.testTag("settings_problems")) {
+        Text(
+            AppTheme.headline(stringResource(R.string.problems_title)),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        )
+        Text(
+            stringResource(R.string.settings_problems_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = AppTheme.colors.textMuted,
+            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+        )
+        problems.forEachIndexed { index, problem ->
+            if (index > 0) RowDivider()
+            ProblemRow(problem)
         }
     }
 }
 
-/** The one row a main-page card holds for a group that has a page of its own. */
+// The summaries' copy, read again when the language or the text's configuration changes.
 @Composable
-private fun PageLink(page: SettingsPage, section: SettingsSection, onOpenPage: (SettingsPage) -> Unit) {
-    val (title, hint) = when (page) {
-        SettingsPage.APPEARANCE -> R.string.settings_appearance_open to R.string.settings_appearance_open_hint
-        SettingsPage.PLANNING -> R.string.settings_planning_open to R.string.settings_planning_open_hint
-        SettingsPage.DATA -> if (section == SettingsSection.UPDATES) {
-            R.string.settings_updates_open to R.string.settings_updates_open_hint
-        } else {
-            R.string.settings_data_open to R.string.settings_data_open_hint
+private fun settingsCopy(): SettingsCopy {
+    val resources = LocalResources.current
+    return remember(resources) {
+        object : SettingsCopy {
+            override fun text(id: Int, vararg arguments: Any) = resources.getString(id, *arguments)
+            override fun count(id: Int, count: Int) = resources.getQuantityString(id, count, count)
         }
-        SettingsPage.MAIN -> return
     }
-    LinkRow(stringResource(title), stringResource(hint), external = false, onClick = { onOpenPage(page) })
 }
 
-/**
- * The jump list under the title: a chip for each section, the one being read filled with primary
- * and kept in sight, and a tap jumps to that section. It stays put while the page scrolls under it.
- */
 @Composable
-private fun SectionChips(sections: List<SettingsSection>, current: SettingsSection?, onJump: (SettingsSection) -> Unit) {
-    val list = rememberLazyListState()
-    val label = stringResource(R.string.settings_sections)
-    val reduced = AppTheme.reduceMotion
-    LaunchedEffect(current, sections) {
-        val index = sections.indexOf(current)
-        if (index < 0) return@LaunchedEffect
-        val info = list.layoutInfo
-        val whole = info.visibleItemsInfo.any { it.index == index && it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset }
-        if (whole) return@LaunchedEffect
-        val to = (index - 1).coerceAtLeast(0)
-        if (reduced) list.scrollToItem(to) else list.animateScrollToItem(to)
-    }
-    LazyRow(
-        state = list,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(sections, key = { it.name }) { section ->
-            val title = stringResource(section.title)
-            val jumpTo = stringResource(R.string.settings_jump_to, title)
-            FilterChip(
-                selected = section == current,
-                onClick = { onJump(section) },
-                label = { Text(title) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.colors.primary,
-                    selectedLabelColor = AppTheme.colors.onPrimary,
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = section == current,
-                    borderColor = AppTheme.colors.outline,
-                    selectedBorderColor = AppTheme.colors.primary,
-                ),
-                modifier = Modifier.semantics { contentDescription = jumpTo },
-            )
-        }
-    }
+private fun ClaudeRows(onOpenConnector: () -> Unit, onOpenActivity: () -> Unit) {
+    LinkRow(
+        stringResource(R.string.connector_open),
+        stringResource(R.string.connector_open_hint),
+        external = false,
+        onClick = onOpenConnector,
+    )
+    RowDivider()
+    LinkRow(
+        stringResource(R.string.activity_open),
+        stringResource(R.string.activity_open_hint),
+        external = false,
+        onClick = onOpenActivity,
+    )
+}
+
+@Composable
+private fun AboutRows(state: SettingsUiState, onOpenAbout: () -> Unit) {
+    LinkRow(
+        stringResource(R.string.about_open),
+        stringResource(R.string.about_open_hint),
+        external = false,
+        onClick = onOpenAbout,
+    )
+    RowDivider()
+    InfoRow(stringResource(R.string.settings_version), state.appInfo.versionName)
+    RowDivider()
+    InfoRow(stringResource(R.string.settings_backend), state.appInfo.backend.url)
 }
 
 @Composable
@@ -610,8 +459,6 @@ private fun PlanningRows(
     )
     RowDivider()
     QuietHoursRows(state.quietHours, saved, viewModel::setQuietHours)
-    RowDivider()
-    DialRows(state.dial, saved, viewModel::setDial)
     RowDivider()
     // Important reminders through Do Not Disturb (docs/reminders.md): only the owner can allow it, on
     // the system page; coming back from there resumes this window, so it asks the phone again.

@@ -563,6 +563,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Whether the shortcut works, or that another app already owns it.</summary>
     public string QuickAddHotkeyStatus { get; private set; } = string.Empty;
 
+    /// <summary>Whether another app already owns the shortcut, so it does nothing here.</summary>
+    public bool IsQuickAddHotkeyTaken { get; private set; }
+
     /// <summary>Registers the stored shortcut (the default unless changed); the app calls it once at start-up.</summary>
     public void ApplyStoredQuickAddHotkey() => ApplyQuickAddHotkey(settings.QuickAddHotkey switch
     {
@@ -601,6 +604,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void ApplyQuickAddHotkey(HotkeyGesture? gesture)
     {
         var accepted = applyQuickAddHotkey(gesture);
+        IsQuickAddHotkeyTaken = gesture is not null && !accepted;
         QuickAddHotkeyText = gesture?.ToString() ?? strings.Get("Settings.QuickAddOff");
         QuickAddHotkeyStatus = gesture is null
             ? strings.Get("Settings.QuickAddOffHint")

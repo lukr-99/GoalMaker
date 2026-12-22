@@ -1649,8 +1649,8 @@ public sealed class PageSnapshots
         var page = SettingsViewModelTests.Build(planner, strings, updates.Service, "https://example.com/releases/latest", _ => { });
         page.CheckForUpdatesCommand.ExecuteAsync(null).GetAwaiter().GetResult();
         var connector = new ConnectorViewModel(new SnapshotLinks(), "https://example.supabase.co", strings, _ => { });
-        var sections = new SettingsSectionsViewModel(() => { });
         var areas = new AreasViewModel(planner.Areas, planner.Tags, strings, theme.AreaBrush, action => action());
+        var sections = new SettingsCategoriesViewModel(page, planner.Settings, areas, strings, () => { });
         Save(new SettingsPage(page, connector, new ProblemsViewModel(problems, strings, action => action()), new SettingsNoticesViewModel(new NoticeBoard(problems, updates.Service), strings, action => action()), sections, areas), folder, "update-mark-settings-page", new Size(852, 4200));
 
         // A sync problem beside the update: both icons on the item, and both lines in the banner.
@@ -1668,10 +1668,9 @@ public sealed class PageSnapshots
         Sidebar("update-mark-none-track-dark");
     });
 
-    // Settings on the settings kit, in Track and Electric, dark and light: the top of the page, the
-    // middle of the jump hint after opening with an update waiting (the mark lands on Updates), and
-    // the whole page; then Track dark on a narrow window, where the section list becomes chips. The
-    // page sits in a window far off the screen that never takes focus, so it loads and animates.
+    // Settings on the settings kit, in every theme, dark and light: the list, with an update waiting on
+    // Updates, and the Appearance page; then in Track dark every page, the list on a narrow window, and at
+    // Windows' largest text. The page sits in a window far off the screen that never takes focus.
     [Fact(Explicit = true)]
     public void SettingsOnTheKit() => OnUiThread(folder =>
     {
@@ -1699,6 +1698,9 @@ public sealed class PageSnapshots
         var problems = new ProblemLog(planner.Time);
         var connector = new ConnectorViewModel(new SnapshotLinks(), "https://example.supabase.co", strings, _ => { });
 
+        var lists = new Dictionary<SettingsPage, SettingsCategoriesViewModel>();
+        void Open(SettingsPage page, string? id) => lists[page].OpenPage(id);
+
         SettingsPage Page(bool updateWaiting)
         {
             var updates = new TestUpdates();
@@ -1708,61 +1710,45 @@ public sealed class PageSnapshots
             }
 
             var settings = SettingsViewModelTests.Build(planner, strings, updates.Service, "https://example.com/releases/latest", _ => { });
+            settings.ApplyStoredQuickAddHotkey();
             var areas = new AreasViewModel(planner.Areas, planner.Tags, strings, theme.AreaBrush, action => action());
-            return new SettingsPage(settings, connector, new ProblemsViewModel(problems, strings, action => action()), new SettingsNoticesViewModel(new NoticeBoard(problems, updates.Service), strings, action => action()), new SettingsSectionsViewModel(() => { }), areas);
+            var categories = new SettingsCategoriesViewModel(settings, planner.Settings, areas, strings, () => { });
+            var made = new SettingsPage(settings, connector, new ProblemsViewModel(problems, strings, action => action()), new SettingsNoticesViewModel(new NoticeBoard(problems, updates.Service), strings, action => action()), categories, areas);
+            lists[made] = categories;
+            return made;
         }
 
-        foreach (var (id, mode) in new[]
+        var wide = new Size(1100, 760);
+        var wait = TimeSpan.FromMilliseconds(300);
+        foreach (var option in ContractResources.Themes().Themes)
         {
-            ("track", GoalMaker.Core.Settings.ThemeMode.Dark),
-            ("track", GoalMaker.Core.Settings.ThemeMode.Light),
-            ("electric", GoalMaker.Core.Settings.ThemeMode.Dark),
-            ("electric", GoalMaker.Core.Settings.ThemeMode.Light),
-        })
-        {
-            planner.Settings.Appearance = planner.Settings.Appearance with { ThemeId = id, Mode = mode };
-            theme.Apply(planner.Settings.Appearance);
-            var name = $"settings-kit-{id}-{mode.ToString().ToLowerInvariant()}";
-            var top = Page(updateWaiting: false);
-            Hosted(top, folder, $"{name}-top", new Size(1100, 760), TimeSpan.FromMilliseconds(300));
-            // The section being read is marked in the list.
-            Assert.Equal([SettingsSectionsViewModel.Account], top.KitPage.NavItems.Where(item => item.IsCurrent).Select(item => item.Id));
+            foreach (var mode in new[] { GoalMaker.Core.Settings.ThemeMode.Dark, GoalMaker.Core.Settings.ThemeMode.Light })
+            {
+                planner.Settings.Appearance = planner.Settings.Appearance with { ThemeId = option.Id, Mode = mode };
+                theme.Apply(planner.Settings.Appearance);
+                var name = $"settings-{option.Id}-{mode.ToString().ToLowerInvariant()}";
+                Hosted(Page(updateWaiting: false), folder, $"{name}-list", wide, wait);
+                Hosted(Page(updateWaiting: false), folder, $"{name}-appearance", wide, wait, page => Open(page, SettingsCategoriesViewModel.Appearance));
 
-            // The jump lands within 450 ms, then the card rises for 150 ms and holds for 350 ms.
-            var jumped = Page(updateWaiting: true);
-            Hosted(jumped, folder, $"{name}-jump-updates", new Size(1100, 760), TimeSpan.FromMilliseconds(720));
-            Assert.Equal(SettingsSectionsViewModel.Updates, jumped.KitPage.CurrentSectionId);
-
-            // Scrolled by hand to the middle and the end: the scroll hint rises 150 ms after the page stops.
-            Hosted(Page(updateWaiting: false), folder, $"{name}-middle", new Size(1100, 760), TimeSpan.FromMilliseconds(330), page => Scroll(page, 1450));
-            Hosted(Page(updateWaiting: false), folder, $"{name}-lower", new Size(1100, 760), TimeSpan.FromMilliseconds(330), page => Scroll(page, 2350));
+                // An update waiting lands on Updates; Back shows its marked row in the list.
+                var landed = Page(updateWaiting: true);
+                Hosted(landed, folder, $"{name}-updates", wide, wait);
+                Assert.Equal(SettingsCategoriesViewModel.Updates, landed.KitPage.Tag);
+                Hosted(Page(updateWaiting: true), folder, $"{name}-list-update", new Size(1100, 1300), wait, page => Open(page, null));
+            }
         }
 
         planner.Settings.Appearance = planner.Settings.Appearance with { ThemeId = "track", Mode = GoalMaker.Core.Settings.ThemeMode.Dark };
         theme.Apply(planner.Settings.Appearance);
-        var narrow = Page(updateWaiting: false);
-        Hosted(narrow, folder, "settings-kit-track-dark-narrow", new Size(640, 760), TimeSpan.FromMilliseconds(300));
-        Assert.Equal(DotNetLib.Tray.SettingsNavMode.Chips, narrow.KitPage.NavigationMode);
-    });
-
-    // Scrolls the kit page's content, as the wheel does.
-    private static void Scroll(SettingsPage page, double offset)
-    {
-        static IEnumerable<DependencyObject> Below(DependencyObject parent)
+        foreach (var id in SettingsCategoriesViewModel.Order.Where(id => id != SettingsCategoriesViewModel.Developer))
         {
-            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
-            {
-                var child = VisualTreeHelper.GetChild(parent, index);
-                yield return child;
-                foreach (var deeper in Below(child))
-                {
-                    yield return deeper;
-                }
-            }
+            Hosted(Page(updateWaiting: false), folder, $"settings-page-{id}", new Size(1100, 1500), wait, page => Open(page, id));
         }
 
-        Below(page.KitPage).OfType<ScrollViewer>().First(viewer => viewer.Name == "PART_ScrollViewer").ScrollToVerticalOffset(offset);
-    }
+        Hosted(Page(updateWaiting: false), folder, "settings-narrow", new Size(560, 760), wait);
+        // At Windows' largest text (225%) the same window has room for this much of the page.
+        Hosted(Page(updateWaiting: false), folder, "settings-largest-text", new Size(1100 / 2.25, 760 / 2.25), wait);
+    });
 
     // Shows the page in a window far off the screen that never takes focus or a taskbar button, lets
     // it load, does what <paramref name="start"/> asks, lets it animate for a while, and writes what it shows.
@@ -1986,7 +1972,7 @@ public sealed class PageSnapshots
     }
 
     // One link, made and used earlier, for the connector card.
-    private sealed class SnapshotLinks : IConnectorLinks
+    internal sealed class SnapshotLinks : IConnectorLinks
     {
         private readonly List<ConnectorLink> links = [];
 

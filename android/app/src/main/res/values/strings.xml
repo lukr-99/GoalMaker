@@ -218,15 +218,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_data_page">Your data and updates</string>
-    <string name="settings_appearance_open">Open Appearance</string>
-    <string name="settings_appearance_open_hint">Theme, mode, pure black, reduce motion and the completion sound.</string>
-    <string name="settings_planning_open">Open Planning day and reminders</string>
-    <string name="settings_planning_open_hint">When your day starts, the plan and review reminders, the why reminder, Do Not Disturb and quiet hours.</string>
-    <string name="settings_data_open">Open Your data and updates</string>
-    <string name="settings_data_open_hint">Export and restore everything.</string>
-    <string name="settings_updates_open">Open Updates</string>
-    <string name="settings_updates_open_hint">Check for a new version, and how new versions arrive.</string>
     <string name="settings_back">Back</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
@@ -336,7 +327,6 @@
     <string name="areas_open">Manage areas and tags</string>
     <string name="areas_open_hint">Rename, recolor and reorder areas, and tidy up tags.</string>
     <string name="areas_none">No areas yet. Type @Name in the composer, or add one under Manage areas and tags.</string>
-    <string name="settings_sections">Settings sections</string>
     <string name="settings_problems_description">What went wrong lately, and what to do about it.</string>
     <string name="settings_account_description">Who is signed in, and the app lock.</string>
     <string name="settings_appearance_description">How GoalMaker looks and sounds.</string>
@@ -347,6 +337,34 @@
     <string name="settings_updates_description">New versions, and how they arrive.</string>
     <string name="settings_about_description">This version, the backend it talks to, and who made GoalMaker.</string>
     <string name="settings_developer_description">Dev builds only: sign-in and the backend.</string>
+    <string name="settings_day_dial">Day Dial</string>
+    <string name="settings_day_dial_description">The hours the Day Dial shows, and how moving a task works.</string>
+    <!-- What each category is set to now, under its title in the Settings list. -->
+    <string name="settings_summary_signed_in">Signed in</string>
+    <string name="settings_summary_signed_in_locked">Signed in, app lock on</string>
+    <string name="settings_summary_local">On this phone only</string>
+    <string name="settings_summary_local_locked">On this phone only, app lock on</string>
+    <string name="settings_summary_theme_system">%1$s, follows the system</string>
+    <string name="settings_summary_theme_light">%1$s, light</string>
+    <string name="settings_summary_theme_dark">%1$s, dark</string>
+    <string name="settings_summary_planning_on">Day starts at %1$s, evening reminder at %2$s</string>
+    <string name="settings_summary_planning_off">Day starts at %1$s, evening reminder off</string>
+    <string name="settings_summary_day_dial">%1$s to %2$s, %3$d min steps</string>
+    <string name="settings_summary_areas">%1$s, %2$s</string>
+    <plurals name="settings_summary_areas_count">
+        <item quantity="one">%1$d area</item>
+        <item quantity="other">%1$d areas</item>
+    </plurals>
+    <plurals name="settings_summary_tags_count">
+        <item quantity="one">%1$d tag</item>
+        <item quantity="other">%1$d tags</item>
+    </plurals>
+    <string name="settings_summary_claude">Connector and activity</string>
+    <string name="settings_summary_data">Export and restore</string>
+    <string name="settings_summary_version">Version %1$s</string>
+    <string name="settings_summary_update_ready">Version %1$s is ready</string>
+    <string name="settings_summary_about">About GoalMaker, version and backend</string>
+    <string name="settings_summary_developer">Sign-in and backend</string>
     <string name="settings_saved">Saved</string>
     <string name="settings_saved_mark">✓ Saved</string>
     <string name="settings_field_kept">%1$s The last good value (%2$s) stays in effect.</string>
@@ -385,7 +403,6 @@
     <string name="settings_backend_key_invalid">Paste the publishable key.</string>
     <string name="settings_backend_save_title">Use this backend</string>
     <string name="settings_backend_save_hint">Saves the address and the key, and restarts the app.</string>
-    <string name="settings_jump_to">Jump to %1$s</string>
     <string name="areas_areas">Areas</string>
     <string name="areas_tag_everywhere">Everywhere</string>
     <string name="areas_tag_project">%1$s (project)</string>

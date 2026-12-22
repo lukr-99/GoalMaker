@@ -1,8 +1,8 @@
 package com.goalmaker.app.domain.design
 
 /**
- * One of the switchable themes (ADR 0008), with its palettes for light, dark and pure black, the
- * colors of its logo, and how a Settings card lights up in light and in dark (pure black too).
+ * One of the switchable themes (ADR 0008), with its palettes for light, dark and pure black, and the
+ * colors of its logo.
  */
 data class ThemeDefinition(
     val id: String,
@@ -14,6 +14,4 @@ data class ThemeDefinition(
     val dark: Palette,
     val black: Palette,
     val logo: LogoColors,
-    val highlightLight: HighlightTokens,
-    val highlightDark: HighlightTokens,
 )

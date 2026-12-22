@@ -479,17 +479,21 @@ public sealed class AppGraph : IDisposable
         ProblemsPage = new ProblemsViewModel(Problems, strings, runOnUi);
         SettingsNotices = new SettingsNoticesViewModel(Notices, strings, runOnUi);
 
-        // Where opening Settings lands, and its way from Areas and tags to the full Areas page.
-        SettingsSections = new SettingsSectionsViewModel(() => Places.Open(PlacesViewModel.Areas));
+        // The list of categories, what is open, and the way from Areas and tags to the full Areas page.
+        SettingsCategories = new SettingsCategoriesViewModel(SettingsPage, Settings, AreasPage, strings, () => Places.Open(PlacesViewModel.Areas));
 
         // The Claude connector's link and the activity log with undo (docs/connector.md, docs/activity.md), read online.
         Connector = new ConnectorViewModel(new PostgrestConnectorLinks(postgrest), backend.Url, strings, text => System.Windows.Clipboard.SetText(text));
         Activity = new ActivityViewModel(new PostgrestActivityLog(postgrest), strings, Sync.Request);
 
-        // About (docs/about.md): opened from Settings > About, and its Back goes to Settings again.
+        // About (docs/about.md): opened from Settings > About, and its Back goes to that page again.
         About = new AboutViewModel(AppInfo, strings, OpenInBrowser);
         SettingsPage.AboutRequested += (_, _) => PageRequested?.Invoke(this, AppPage.About);
-        About.BackRequested += (_, _) => PageRequested?.Invoke(this, AppPage.Settings);
+        About.BackRequested += (_, _) =>
+        {
+            SettingsCategories.ReturnTo(SettingsCategoriesViewModel.About);
+            PageRequested?.Invoke(this, AppPage.Settings);
+        };
     }
 
     // Where an export is written, where one is read from, and the folder the weekly one uses. The
@@ -734,7 +738,7 @@ public sealed class AppGraph : IDisposable
     /// <summary>The banner at the top of the Settings page.</summary>
     public SettingsNoticesViewModel SettingsNotices { get; }
 
-    public SettingsSectionsViewModel SettingsSections { get; }
+    public SettingsCategoriesViewModel SettingsCategories { get; }
 
     public ListViewModel Today { get; }
 

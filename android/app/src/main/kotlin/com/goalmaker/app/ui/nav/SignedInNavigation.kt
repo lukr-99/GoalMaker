@@ -30,9 +30,7 @@ import com.goalmaker.app.composition.AppGraph
 import com.goalmaker.app.domain.navigation.PlaceRules
 import com.goalmaker.app.ui.dial.DialScreen
 import com.goalmaker.app.ui.dial.DialViewModel
-import com.goalmaker.app.ui.settings.SettingsPage
 import com.goalmaker.app.ui.settings.SettingsScreen
-import com.goalmaker.app.ui.settings.SettingsSections
 import com.goalmaker.app.ui.settings.SettingsViewModel
 import com.goalmaker.app.ui.about.AboutKey
 import com.goalmaker.app.ui.about.AboutScreen
@@ -135,12 +133,8 @@ fun SignedInNavigation(graph: AppGraph) {
     // The update notification opens Settings at the update, on top of whatever was open.
     val updateRequested by graph.updateRequested.collectAsState()
     LaunchedEffect(updateRequested) {
-        // It lands on the page that holds Updates, with Settings under it for Back.
-        val updates = SettingsPageKey(SettingsSections.UPDATE_PAGE.id)
-        if (updateRequested != null && backStack.lastOrNull() != updates) {
-            if (backStack.lastOrNull() != SettingsKey) backStack.add(SettingsKey)
-            backStack.add(updates)
-        }
+        // Settings itself opens its Updates page for it, with the list behind for Back.
+        if (updateRequested != null && backStack.lastOrNull() != SettingsKey) backStack.add(SettingsKey)
     }
     // The evening Plan tomorrow reminder opens the ritual on top of whatever was open.
     val planRequested by graph.planRequested.collectAsState()
@@ -192,8 +186,7 @@ fun SignedInNavigation(graph: AppGraph) {
     val reduced = AppTheme.reduceMotion
     val transitions = remember(motion, reduced) { NavTransitions(motion, reduced) }
     val context = LocalContext.current
-    // One page of Settings; the main one and each page it links to share it.
-    val settingsPage: @Composable (SettingsPage) -> Unit = { page ->
+    val settingsScreen: @Composable () -> Unit = {
         val settingsViewModel = viewModel {
             SettingsViewModel(
                 auth = graph.auth,
@@ -220,8 +213,6 @@ fun SignedInNavigation(graph: AppGraph) {
         val areasState by areasViewModel.uiState.collectAsStateWithLifecycle()
         SettingsScreen(
             viewModel = settingsViewModel,
-            page = page,
-            onOpenPage = { opened -> backStack.add(SettingsPageKey(opened.id)) },
             areas = areasState.active,
             tags = areasState.tags,
             onBack = { backStack.removeLastOrNull() },
@@ -234,6 +225,7 @@ fun SignedInNavigation(graph: AppGraph) {
             onProblemsRead = graph.problems::read,
             updateRequest = updateRequested,
             onUpdateRequestHandled = graph::updateRequestHandled,
+            updateMarked = updateWaiting != null,
             onOpenDndSettings = { state -> openSystemPage(context, graph.reminderNotifications.dndSettings(state)) },
         )
     }
@@ -580,8 +572,7 @@ fun SignedInNavigation(graph: AppGraph) {
                         }
                         PlanScreen(viewModel = planViewModel, onClose = { backStack.removeLastOrNull() })
                     }
-                    entry<SettingsKey> { settingsPage(SettingsPage.MAIN) }
-                    entry<SettingsPageKey> { key -> settingsPage(SettingsPage.of(key.page)) }
+                    entry<SettingsKey> { settingsScreen() }
                     entry<ConnectorKey> {
                         val connectorViewModel = viewModel { ConnectorViewModel(graph.connectorLinks, graph.appInfo.backend.url, graph.io) }
                         ConnectorScreen(viewModel = connectorViewModel, onBack = { backStack.removeLastOrNull() })

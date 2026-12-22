@@ -42,8 +42,8 @@ composition root creates everything
   `navigation/PlaceRules` (pinned places, ADR 0014),
   `notes/LightMarkdown`, `share/SharedCapture` (what another app shared, as a composer line and
   notes), `account/` (email, sign-in code), `settings/` (`ThemeMode`, `SettingsFieldRules` for the
-  typed times and the backend address, and `SettingsPageRules`: the Settings page's current
-  section, 4+ rule, jump timing and hints, held to `contracts/vectors/settings.json`), `sync/`
+  typed times and the backend address, and `SettingsPageRules`: which Settings page
+  shows, Back and where Settings lands, held to `contracts/vectors/settings.json`), `sync/`
   (`SyncRules`, the synced-table catalog, outbox entries, cursors). Pure Kotlin.
 - `application/`: ports and use cases: `auth/AuthGateway`, `update/UpdateService` with the
   `ReleaseChannel`, `SignatureVerifier` and `UpdateInstaller` seams, `settings/SettingsStore`,
@@ -101,10 +101,11 @@ composition root creates everything
   `Controls/MarkdownView` (task notes), `Views/` and `ViewModels/` (CommunityToolkit.Mvvm; the
   Places page is `PlacesPage` over `PlacesHubViewModel`, whose tiles reuse the places' own rules),
   `Startup/` (launch switches, single instance), `Theming/` (the themes over WPF UI and the tray kit, and `TextScale`, which follows Windows' text size), `Localization/`
-  (all copy in `Resources/Strings.xaml`), `Diagnostics/CrashLog`. Settings is the tray kit's settings
-  page (`Views/SettingsPage` over `SettingsViewModel`): section cards, the section list, the jump and
-  scroll hints and the rows are the kit's; `ViewModels/SettingsPageRules` asks the kit's rules the
-  questions `contracts/vectors/settings.json` asks. A danger row asks before it acts with the kit's
+  (all copy in `Resources/Strings.xaml`), `Diagnostics/CrashLog`. Settings is a
+  list of categories and a page of the tray kit for each, one on screen at a time (`Views/SettingsPage`
+  over `SettingsViewModel`): the cards and rows are the kit's, the list, its live summaries and what is
+  open are GoalMaker's (`ViewModels/SettingsCategoriesViewModel`, `SettingsSummary`, and
+  `SettingsPageRules`, held to `contracts/vectors/settings.json`). A danger row asks before it acts with the kit's
   `TrayConfirmWindow` (Cancel focused): "Sign out anyway" through its `DangerRow`, Restore from
   `AppGraph` once the file is read. The page title and the cards take the theme's heading font and
   card corner (`SettingsStyles` keys, set by `Theming/ThemeApplier`). The typed-time and backend-address rules are `GoalMaker.Core` `Settings/SettingsFieldRules`.
@@ -137,8 +138,8 @@ verification, the sync rules, the composer grammar, the lists and their filter, 
 repeating tasks, reminder times, the archive, the light Markdown in notes, the bottom bar's want,
 habit and goal lines, goals, habits, reviews and
 their prompts, the activity log, the stats numbers, project boards, the calendar, and the Settings
-page's jump navigation and hints (`settings.json`: section order, the 4+ rule, the current section,
-jump timing, the hints and the Saved mark). The connector's
+categories (`settings.json`: their order, which page shows, Back, where Settings lands, the update link
+and the Saved mark). The connector's
 TypeScript rules run the planning ones too, so Claude and the apps agree.
 `contracts/content/prompts.json` is shipped content rather than a vector file: the review prompt
 library, validated by `tools/check_prompts.py`. Both test suites read the same files. `contracts/schemas/synced-tables.json`

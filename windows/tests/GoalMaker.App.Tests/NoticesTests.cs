@@ -53,7 +53,7 @@ public sealed class NoticesTests
         var row = Assert.Single(banner.Rows);
         Assert.Equal(("Notice.Sync", "Notice.SyncAdvice", "Notice.SyncAction"), (row.Title, row.Advice, row.ActionText));
         Assert.False(row.IsUpdate);
-        Assert.Equal("problems", NoticeCopy.Section(row.Notice));
+        Assert.Null(NoticeCopy.Page(row.Notice));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class NoticesTests
         Assert.True(row.IsUpdate);
         Assert.Equal(new Notice.UpdateReady("1.1.0"), row.Notice);
         Assert.Equal(("Notice.UpdateReady", "Notice.Install"), (row.Title, row.ActionText));
-        Assert.Null(NoticeCopy.Section(row.Notice));
+        Assert.Null(NoticeCopy.Page(row.Notice));
     }
 
     [Fact]
@@ -168,15 +168,16 @@ public sealed class NoticesTests
 
         Assert.Single(banner.Rows).ActCommand.Execute(null);
 
-        Assert.Equal("updates", NoticeCopy.Section(Assert.IsType<Notice.ProblemWaiting>(asked)));
+        Assert.Equal("updates", NoticeCopy.Page(Assert.IsType<Notice.ProblemWaiting>(asked)));
     }
 
     [Fact]
-    public void EachProblemKindLeadsToTheSectionThatHelps()
+    public void EachProblemKindLeadsToThePageThatHelps()
     {
-        Assert.Equal("problems", NoticeCopy.Section(Of(ProblemRules.Sync)));
-        Assert.Equal("data", NoticeCopy.Section(Of(ProblemRules.Backup)));
-        Assert.Equal("updates", NoticeCopy.Section(Of(ProblemRules.Update)));
+        // Sync has no page: the problem is told on the list, which the button scrolls to.
+        Assert.Null(NoticeCopy.Page(Of(ProblemRules.Sync)));
+        Assert.Equal("data", NoticeCopy.Page(Of(ProblemRules.Backup)));
+        Assert.Equal("updates", NoticeCopy.Page(Of(ProblemRules.Update)));
     }
 
     [Fact]

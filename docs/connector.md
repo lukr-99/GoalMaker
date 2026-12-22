@@ -7,7 +7,7 @@ and no in-app model.
 
 ## Adding GoalMaker to Claude
 
-1. In GoalMaker, open Settings, Claude connector, and create the link. It is shown once; copy it.
+1. In GoalMaker, open Settings, Claude, and create the link. It is shown once; copy it.
 2. On claude.ai, open Settings, Connectors, Add custom connector, give it a name (GoalMaker) and
    paste the link as the server URL. It then works in every Claude app signed in to that account.
 3. In a chat, turn GoalMaker on from the connectors menu and ask about your plans, or pick one of
