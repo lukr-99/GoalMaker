@@ -117,6 +117,18 @@ class HabitList(
         return true
     }
 
+    /** [day]'s check-in as stored, or null, for an undo that puts it back exactly (docs/day-dial.md). */
+    fun checkinSnapshot(habitId: String, day: LocalDate): JsonObject? = replica.get(CHECKINS, HabitRules.checkinId(habitId, day))
+
+    /** Writes [before] back; with none, the check-in made since is taken away. */
+    fun putBackCheckin(habitId: String, day: LocalDate, before: JsonObject?) {
+        val row = before
+            ?: checkinSnapshot(habitId, day)?.let { JsonObject(it + (SyncedTable.DELETED_AT to JsonPrimitive(rows.timestamp()))) }
+            ?: return
+        replica.queue(CHECKINS, row)
+        requestSync()
+    }
+
     /** Marks the period holding [day] skipped (sick, travelling), or takes the skip back. */
     fun skip(habitId: String, day: LocalDate, skipped: Boolean = true): Boolean {
         if (find(habitId) == null) return false

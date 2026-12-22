@@ -7,6 +7,7 @@ import com.goalmaker.app.domain.planning.QuietHours
 import com.goalmaker.app.domain.settings.Appearance
 import com.goalmaker.app.domain.settings.BoardView
 import com.goalmaker.app.domain.settings.ComposerMode
+import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.settings.GoalsView
 import com.goalmaker.app.domain.settings.PickedDaysAdd
 import java.time.Instant
@@ -28,6 +29,11 @@ interface SettingsStore : UpdateMemory {
     val dayStartHour: StateFlow<Int>
 
     fun setDayStartHour(hour: Int)
+
+    /** How the Day Dial plans a day on this phone (docs/day-dial.md): wake, bed, snap and making room. */
+    val dial: StateFlow<DialSettings>
+
+    fun setDial(settings: DialSettings)
 
     /** The window that holds ordinary reminders back (docs/reminders.md); off unless set. */
     val quietHours: StateFlow<QuietHours>

@@ -22,4 +22,8 @@ enum class SettingKey {
     WHY_REMINDER,
     QUIET_START,
     QUIET_END,
+    DIAL_WAKE,
+    DIAL_BED,
+    DIAL_SNAP,
+    DIAL_MAKE_ROOM,
 }

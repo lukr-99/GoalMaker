@@ -7,6 +7,7 @@ import com.goalmaker.app.application.planning.DndBreakthrough
 import com.goalmaker.app.application.update.UpdateCheckResult
 import com.goalmaker.app.domain.design.ThemeDefinition
 import com.goalmaker.app.domain.planning.QuietHours
+import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.settings.Appearance
 import java.time.Instant
 import java.time.LocalTime
@@ -19,6 +20,7 @@ data class SettingsUiState(
     val appearance: Appearance,
     val dayStartHour: Int,
     val quietHours: QuietHours,
+    val dial: DialSettings = DialSettings.DEFAULT,
     /** When the evening Plan tomorrow reminder rings, or null when it's off. */
     val planTomorrowReminder: LocalTime?,
     val weeklyReviewReminder: LocalTime?,
