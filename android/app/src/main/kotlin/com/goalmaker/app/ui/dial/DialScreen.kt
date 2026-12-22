@@ -192,7 +192,6 @@ fun DialScreen(
     Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = light,
-            snackbarHost = { AppSnackbarHost(snackbars) },
             topBar = {
                 TopAppBar(
                     title = { ScreenTitle(stringResource(R.string.dial_title)) },
@@ -317,8 +316,11 @@ fun DialScreen(
                     )
                 }
             }
-        } else {
-            DialCard(
+        }
+        // Above the card, so Undo stays in reach while a task is picked.
+        Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (dragging == null) AppSnackbarHost(snackbars)
+            if (dragging == null) DialCard(
                 state = state,
                 onDone = ::complete,
                 onMove = viewModel::move,
@@ -329,7 +331,6 @@ fun DialScreen(
                 onDrop = viewModel::drop,
                 onOpen = onOpenTask,
                 onClose = { viewModel.pick(null) },
-                modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp),
             )
         }
         if (bursts > 0) key(bursts) { ConfettiBurst(onFinished = { bursts = 0 }) }
