@@ -12,7 +12,8 @@ run by both apps.
 - **Settings** holds them, newest first, each one saying what happened in plain words, what to do
   about it, and when. The technical line is folded away behind **What happened**, for a bug report.
 - **The way in is quiet**: a small mark on the Settings item in the Windows sidebar, and on the gear
-  in Today's top bar on Android. Opening Settings reads them, and the mark goes. An update waiting
+  in Today's top bar on Android. They sit above the list of categories: seeing the list
+  reads them, and the mark goes. An update waiting
   wears its own accent mark with a download arrow in the same place (ARCHITECTURE.md, updating); the
   two sit side by side.
 - **They stay until they come right.** A problem that fixes itself, a sync that gets through on the
@@ -24,8 +25,9 @@ run by both apps.
   the same thing on every run. That keeps the problem as it was, read or not, so the mark does not
   come back the moment Settings closes. Only a new kind, a new detail, or a problem that came right
   and then came back marks the item again.
-- **Settings on screen is watching.** A problem that shows up while Settings is open is already
-  read. A window hidden to the tray is nobody watching.
+- **The list on screen is watching.** A problem that shows up while the Settings list is open is
+  already read; one that comes while a category's page is open waits for Back to the list. A window
+  hidden to the tray is nobody watching.
 
 ## What the owner sees
 
@@ -36,7 +38,7 @@ On Windows the marks say what they are, and Settings says what to do:
   which, for example "Sync hit a problem. Open Settings to see what to do.", or how many things wait
   when there is more than one.
 - **At the top of Settings** a banner has one line for the update and one for each problem still
-  wrong: what it is, what to do, a button (Install now, or a jump to the section that helps) and
+  wrong: what it is, what to do, a button (Install now, or the page that helps) and
   Dismiss. With nothing to act on there is no banner.
 - **Dismiss** takes a line off the banner and its icon off the item until something new comes: a
   newer version, or a problem that came right and went wrong again. The problem itself stays in the

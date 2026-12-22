@@ -215,49 +215,37 @@ widgets.
 Appearance holds: theme (four cards with a small preview), mode (system, light, dark), pure black,
 reduce motion (default: follow the system), completion sound, compact habits (a short row for each habit).
 
-Settings is one page that scrolls, with no Save button: every change saves at once. It is grouped
-into sections, each one card with a title, a one-line description, then rows split by thin
-dividers. The order: Problems (only while there are some), Account, Appearance, Planning day and
-reminders, Areas and tags, Claude, Your data (ending with its danger zone), Updates, About, and
-Developer in a dev build. On the PC Quick add, Startup and Mini windows sit before Your data. Areas
-and tags shows the areas in use with their colors and the tags, and opens the full manager. About
-opens its own page: the hero, the author card, your data, this build and the credits
-([about](../about.md)).
+Settings opens on a list of categories, each with a page of its own (GM-127, CodePrint's settings
+standard). There is no Save button: every change saves at once.
 
-**Pages (GM-106).** The crowded groups have pages of their own, the way Tarot2Go
-splits off its Appearance: Appearance, Planning day and reminders, and Your data and updates (Your
-data and Updates together). On the main page each is a card with one row that opens its page, and
-the page shows the same cards in full, with the same kit and hints; a page of one or two cards has no
-chip row. Updates also has a card of its own on the main page (GM-123), a link that opens Your data and updates, so it is easy to find. The update notification and the mark on the gear open Your data and updates, with the main
-page under it for Back, and land on Updates. Areas and tags already opens its own manager. On the
-PC each page is a kit page of its own in Settings' place, with Back to Settings at its top; a banner
-button or the update mark that points at one of their sections opens that page and jumps there.
+**The list.** One row per category: its icon in a tinted circle, its title, a line that says what it is
+set to now ("Night, dark", "Day starts at 04:00, evening reminder off") and an arrow. The whole row is
+one button, at least 64 high. The line follows the settings while the list is on screen, and never shows
+the account's address. Updates wears the accent on its icon and says "Version 1.21.0 is ready" while one
+waits. The order: Account, Appearance, Planning day and reminders, Day Dial, Areas and tags, Claude, on
+the PC Quick add, Mini windows and Startup, then Your data, Updates, About, and Developer in a dev
+build. Problems, and on the PC the banner, sit above the list while there are some.
 
-**Jump navigation.** Only with 4 or more visible sections; with 3 or fewer the page is short enough.
-On the phone a row of chips under the app bar that stays put (chips 32 dp, 8 dp apart, the current
-one filled with primary and scrolled into view); on the PC a list on the left, which becomes the
-chip row on a narrow window. The current section is the last one whose top passed a line 80 dp
-(px on the PC) below the top of the scroll area, or the last section at the very bottom; a jump's
-target stays current while the page scrolls there and after it lands, until the owner scrolls.
+**A page.** Its title, what it is for in a line, then one card with its rows split by thin dividers.
+Areas and tags shows the areas in use with their colors and the tags, and opens the full manager. About
+opens a screen of its own: the hero, the author card, your data, this build and the credits
+([about](../about.md)); Back from there returns to the About category.
 
-**Jump hint.** A chip, a list item or a deep link (the update notification and the mark on the gear
-land on Updates) scrolls the page in 250 to 450 ms by distance, decelerating. If the owner scrolls
-during it, the jump stops and no hint plays. Once it lands the card lights up: a tint of the
-theme's brightest accent, a 2 dp inner ring, a 4 dp soft glow, a 3 dp bar growing on its left
-edge and the title in the highlight color; 150 ms rise, 350 ms hold, 700 ms fade. Focus, and
-TalkBack, move to the section title.
+**Back.** From a page Back returns to the list, which is where it was, with keyboard focus on the row
+that was opened. A page always opens at its top. On the phone that is the arrow in the app bar and the
+system's Back; the open page and both scroll places survive the phone turning. On the PC it is Back to
+Settings under the title, Alt+Left, a keyboard's Back key and a mouse's back button.
 
-**Scroll hint.** Scrolling into a new section by hand grows only the edge bar (to 85%) and colors
-the title, 120 ms rise and 580 ms fade, once the page has been still for 150 ms. A fast fling never
-flashes the sections it passed.
+**Wide windows.** From 720 dp the phone app shows the list and the page side by side; the first page is
+open until another is picked, the open row is selected, and Back leaves Settings. The PC shows one at a
+time at every width.
 
-**Reduce motion** (the system's animator scale at 0, or the app's switch): the jump scrolls at
-once, then a static tint and ring show for 900 ms with no glow and no fade; scrolling plays no hint.
+**Straight to a page.** The update notification opens Updates, with the list behind it for Back. The
+gear and the PC's sidebar item land there too while their mark stands for an update; with problems, or
+nothing waiting, they open the list. A banner button on the PC opens the page that helps, or scrolls to
+the Problems card, which the settings kit lights up in the theme's `highlight` colors
+(`contracts/design/themes.json`): text and the title keep 4.5:1 on the tinted card.
 
-The highlight colors are theme tokens (`highlight` in `contracts/design/themes.json`): the spot is
-the theme's brightest accent, mixed into the card at 9 to 12% (30% for Track's volt on light); the
-ring is the spot at 60 to 70% (black for Track on light, where volt is too pale to see); the glow is
-the spot at about 20% (55% for volt on light); text and the title keep 4.5:1 on the tinted card.
 The rules that can be checked live in `contracts/vectors/settings.json`, which both apps' tests read.
 
 **Rows.** Each row is at least 56 dp high on the phone (48 px on the PC), with touch targets of
@@ -274,7 +262,7 @@ The rules that can be checked live in `contracts/vectors/settings.json`, which b
 | Button row | An action with a result, like Export or Check now; the result replaces the hint |
 | Link row | Opens a page in the app (›) or outside it (↗); the whole row is the target |
 | Info row | A read-only value, selectable |
-| Danger row | An action that can't be taken back, inside the danger zone of its section |
+| Danger row | An action that can't be taken back, inside the danger zone of its page |
 
 A text field checks its value on Enter and when focus leaves, not on every key: a bad value turns
 the border red, says why under it with an icon, and is never saved, so the last good value stays in

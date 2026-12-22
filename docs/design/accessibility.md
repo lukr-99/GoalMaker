@@ -108,10 +108,11 @@ reduce motion. Both are short, but they are movement.
 
 ### Settings
 
-- Names. A switch row is one switch. Tested.
+- Names. A category row is one button that says its title and what it is set to; beside its page the open
+  one is selected. A switch row is one switch. Tested.
 - Large text. Fixed now: a row's control takes at most 60% of the row, so a long button wraps
-  instead of squeezing the title to a letter a line (tested), and the jump chips lost their fixed
-  32 dp height (checked by reading).
+  instead of squeezing the title to a letter a line (tested), and a category row keeps its words
+  inside the screen at twice the size (tested).
 
 ### Dialogs and sheets
 
@@ -218,8 +219,9 @@ reduce motion. Both are short, but they are movement.
 
 ### Settings, Stats, Tally, Activity, Places, Goals
 
-- Names checked by the script; Tab order held by the DockPanel rule. Settings is the tray kit's
-  page. Not walked by keyboard one control at a time.
+- Names checked by the script; Tab order held by the DockPanel rule. In Settings Tab
+  reaches every category row, each named with its summary (tested); the pages are the tray kit's, not
+  walked by keyboard one control at a time.
 
 ### Dialogs
 

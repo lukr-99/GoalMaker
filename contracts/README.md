@@ -38,13 +38,13 @@ digest, Tally, the bottom bar's lines, life goals, quotes, the Focus Board, All 
 | `vectors/life-goals.json` | Life goals: time left, order, and the why reminder's hash, moment, life goal, look and next alarm ([life goals](../docs/life-goals.md)) | `LifeGoalRulesContractTest` | `LifeGoalRulesContractTests` |
 | `vectors/quotes.json` | Quotes: cleaning the words and the author, their order, and when a widget's words are a quote already (phone only) ([quotes](../docs/quotes.md)) | `QuoteRulesContractTest` | `QuoteRulesContractTests` |
 | `vectors/navigation.json` | Pinned places, the phone's limit of four, stored pins and the Places count (ADR 0014) | `PlaceRulesContractTest` | `PlaceRulesContractTests` |
-| `vectors/settings.json` | The Settings page: section order, the chips or list only with 4+ sections, the current section (80 line, the bottom, a jump's target), the jump scroll's time, the jump and scroll hints with reduce motion, the Saved mark's timing, the update deep link ([design](../docs/design/spec.md#settings)) | `SettingsPageRulesContractTest` | `SettingsPageRulesContractTests` |
+| `vectors/settings.json` | Settings: the order of the categories, which page shows (side by side from 720 dp), when Back returns to the list, where opening Settings lands, the update link and the Saved mark's timing ([design](../docs/design/spec.md#settings)) | `SettingsPageRulesContractTest` | `SettingsPageRulesContractTests` |
 | `vectors/about.json` | Who made GoalMaker, the three links and their handles in order, and the author card's monogram ([about](../docs/about.md)) | `AboutContractTest` | `AboutContractTests` |
 | `vectors/pc-sign-in.json` | The text in the PC's sign-in QR code and how the phone reads it, and the match numbers and the phone's three choices (ADR 0020, [sign-in](../docs/sign-in.md#the-pc-signs-in-with-the-phone)); the `pc-sign-in` function runs it too | `PcSignInCodeContractTest` | `PcSignInCodeContractTests` |
 | `vectors/dial.json` | The Day Dial: day minutes and angles, lanes, booked twice, making room, over and free, what a drag or hold ends in, and the light by the hour ([day dial](../docs/day-dial.md)) | `DialRulesContractTest` | `DialRulesContractTests` |
 | `schemas/release-manifest.schema.json` | Shape of the manifest in the update channel | (documentation) | (documentation) |
 | `schemas/synced-tables.json` | Every synced column once, for both replicas and the JSON mapping | (`tools/check_synced_tables.py`) | (`tools/check_synced_tables.py`) |
-| `design/themes.json` | The four themes' tokens, and each theme's Settings highlight ([design](../docs/design/spec.md)) | `DesignTokensTest` | `DesignTokensTests` |
+| `design/themes.json` | The four themes' tokens, and each theme's Settings highlight, which only the PC's settings kit draws ([design](../docs/design/spec.md)) | `DesignTokensTest` | `DesignTokensTests` |
 | `design/logo.json` | The mark's shape, written by `tools/generate_app_icon.py`; each theme colors it | `DesignTokensTest` | `DesignTokensTests` |
 
 `content/prompts.json` is not a vector file but shipped content: the review prompt library both
