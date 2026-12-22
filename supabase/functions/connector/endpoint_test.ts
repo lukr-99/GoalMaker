@@ -916,7 +916,9 @@ Deno.test({
           !onlyToday.text.includes("would come round"),
           `a repeat is never drawn on the day it is already planned for: ${onlyToday.text}`,
         );
-        const ahead = await client.tool("get_calendar", { to: "2026-12-31" });
+        // Counted from the clock: a fixed last day stops holding two weekly repeats once today gets near it.
+        const inSixteenDays = new Date(Date.now() + 16 * 86_400_000).toISOString().slice(0, 10);
+        const ahead = await client.tool("get_calendar", { to: inSixteenDays });
         assert(
           (ahead.text.match(/Weekly tidy .* · would come round/g) ?? []).length >= 2,
           `a repeating task is projected onto the days it comes round to: ${ahead.text}`,
