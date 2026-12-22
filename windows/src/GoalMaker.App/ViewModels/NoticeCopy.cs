@@ -10,12 +10,11 @@ namespace GoalMaker.App.ViewModels;
 /// </summary>
 public static class NoticeCopy
 {
-    /// <summary>The Settings section a notice's button jumps to, or null when the button installs the update.</summary>
-    public static string? Section(Notice notice) => notice switch
+    /// <summary>The Settings category a notice's button opens, or null for one that has no page: the update, which it installs, and a sync problem, which is told on the list.</summary>
+    public static string? Page(Notice notice) => notice switch
     {
-        Notice.ProblemWaiting { Problem.Kind: ProblemRules.Backup } => "data",
-        Notice.ProblemWaiting { Problem.Kind: ProblemRules.Update } => "updates",
-        Notice.ProblemWaiting => "problems",
+        Notice.ProblemWaiting { Problem.Kind: ProblemRules.Backup } => SettingsCategoriesViewModel.Data,
+        Notice.ProblemWaiting { Problem.Kind: ProblemRules.Update } => SettingsCategoriesViewModel.Updates,
         _ => null,
     };
 

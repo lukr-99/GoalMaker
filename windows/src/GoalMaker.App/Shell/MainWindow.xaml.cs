@@ -50,7 +50,7 @@ public partial class MainWindow
             [typeof(TomorrowPage)] = () => new TomorrowPage(graph.Tomorrow),
             [typeof(InboxPage)] = () => new InboxPage(graph.Inbox),
             [typeof(PlanPage)] = () => new PlanPage(graph.Plan),
-            [typeof(SettingsPage)] = () => new SettingsPage(graph.SettingsPage, graph.Connector, graph.ProblemsPage, graph.SettingsNotices, graph.SettingsSections, graph.AreasPage, graph.Theme.Attach),
+            [typeof(SettingsPage)] = () => new SettingsPage(graph.SettingsPage, graph.Connector, graph.ProblemsPage, graph.SettingsNotices, graph.SettingsCategories, graph.AreasPage, graph.Theme.Attach),
             [typeof(ActivityPage)] = () => new ActivityPage(graph.Activity),
             [typeof(AboutPage)] = () => new AboutPage(graph.About),
             [typeof(GoalsPage)] = () => new GoalsPage(graph.GoalsPage),
