@@ -1,0 +1,141 @@
+<Page x:Class="GoalMaker.App.Views.DialPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:GoalMaker.App.Controls"
+      xmlns:vm="clr-namespace:GoalMaker.App.ViewModels"
+      Title="{DynamicResource Dial.Title}"
+      Background="{DynamicResource GM.BackgroundBrush}"
+      FontFamily="{DynamicResource GM.BodyFont}"
+      Foreground="{DynamicResource GM.TextBrush}">
+    <Page.Resources>
+        <!-- A habit's mark on the ring: round, nothing but its face and a focus ring. -->
+        <Style x:Key="DialMark" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GM.RoundFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <!-- The sky: a wash whose colour follows the hour, never strong enough to cost the text its contrast. -->
+        <Rectangle x:Name="Wash" IsHitTestVisible="False" Opacity="0" />
+
+        <Grid Margin="{DynamicResource GM.PagePadding}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Margin="0,0,8,0" Content="{DynamicResource Dial.BackToNow}" Command="{Binding BackToNowCommand}"
+                               Visibility="{Binding IsPreviewing, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button Margin="0,0,8,0" Appearance="Primary" Content="{DynamicResource Dial.PlanTomorrow}" Command="{Binding PlanTomorrowCommand}"
+                               Visibility="{Binding IsTomorrow, Converter={StaticResource BoolToVisibility}}" />
+                    <RadioButton Style="{DynamicResource {x:Type ToggleButton}}" Margin="0,0,4,0" Padding="14,6" Content="{DynamicResource Dial.Today}"
+                                 IsChecked="{Binding IsToday, Mode=TwoWay}" />
+                    <RadioButton Style="{DynamicResource {x:Type ToggleButton}}" Padding="14,6" Content="{DynamicResource Dial.Tomorrow}"
+                                 IsChecked="{Binding IsTomorrow, Mode=TwoWay}" />
+                </StackPanel>
+                <TextBlock FontFamily="{DynamicResource GM.HeadingFont}" FontSize="30" Text="{DynamicResource Dial.Title}" />
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="250" />
+                </Grid.ColumnDefinitions>
+
+                <Grid x:Name="RingHost" Background="Transparent">
+                    <Viewbox Stretch="Uniform">
+                        <controls:DialRing x:Name="Ring" AutomationProperties.Name="{DynamicResource Dial.Ring}" />
+                    </Viewbox>
+                </Grid>
+
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="12,0,0,0">
+                        <Border x:Name="TrayPanel" Padding="10" Background="{DynamicResource GM.SurfaceBrush}" CornerRadius="{DynamicResource GM.CardCorner}">
+                            <StackPanel>
+                                <TextBlock FontFamily="{DynamicResource GM.BodyStrongFont}" Margin="4,0,0,4" Text="{DynamicResource Dial.Tray}" />
+                                <TextBlock x:Name="TrayEmpty" Margin="4,0" TextWrapping="Wrap" Foreground="{DynamicResource GM.TextMutedBrush}" Text="{DynamicResource Dial.TrayEmpty}" />
+                                <ListBox x:Name="Tray" ItemsSource="{Binding Tray}" SelectedValuePath="Id" SelectedValue="{Binding SelectedId}"
+                                         Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         AutomationProperties.Name="{DynamicResource Dial.Tray}">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:DialTaskViewModel}">
+                                            <DockPanel Background="Transparent" Cursor="Hand" PreviewMouseLeftButtonDown="OnTrayPressed">
+                                                <ui:Button DockPanel.Dock="Left" Padding="6" Margin="0,0,8,0" VerticalAlignment="Center" Icon="{ui:SymbolIcon Circle24}"
+                                                           ToolTip="{Binding DoneName}" AutomationProperties.Name="{Binding DoneName}"
+                                                           Command="{Binding DataContext.CompleteTaskCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+                                                <ui:Button DockPanel.Dock="Right" Padding="6" VerticalAlignment="Center" Icon="{ui:SymbolIcon Clock24}"
+                                                           ToolTip="{DynamicResource Dial.PlaceNextShort}" AutomationProperties.Name="{Binding PlaceName}"
+                                                           Command="{Binding DataContext.ScheduleTaskCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource GM.TextMutedBrush}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="TrayHint" Margin="4,6,4,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource GM.TextMutedBrush}" Text="{DynamicResource Dial.TrayHint}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="HabitsPanel" Margin="0,12,0,0" Padding="10" Background="{DynamicResource GM.SurfaceBrush}" CornerRadius="{DynamicResource GM.CardCorner}">
+                            <StackPanel>
+                                <TextBlock FontFamily="{DynamicResource GM.BodyStrongFont}" Margin="4,0,0,4" Text="{DynamicResource Dial.Habits}" />
+                                <ItemsControl ItemsSource="{Binding Habits}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Margin="0,0,0,4" Padding="8,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                    Command="{Binding CheckInCommand}" AutomationProperties.Name="{Binding ButtonText}"
+                                                    IsEnabled="{Binding DataContext.IsToday, RelativeSource={RelativeSource AncestorType=Page}}">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Left" Margin="0,0,8,0" Text="{Binding RingText}" />
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource GM.TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border Grid.Row="2" Margin="0,10,0,0" Padding="16,6,6,6" CornerRadius="{DynamicResource GM.RowCorner}"
+                    Background="{DynamicResource GM.HeroBrush}" Visibility="{Binding HasUndo, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Foreground="{DynamicResource GM.HeroAccentBrush}"
+                               Content="{DynamicResource Lists.Undo}" Command="{Binding UndoCommand}" />
+                    <TextBlock VerticalAlignment="Center" Text="{Binding UndoText}" Foreground="{DynamicResource GM.OnHeroBrush}"
+                               TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <controls:ConfettiBurst x:Name="Burst" />
+    </Grid>
+</Page>

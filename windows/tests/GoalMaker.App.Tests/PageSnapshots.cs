@@ -6,6 +6,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using GoalMaker.App.Controls;
 using GoalMaker.App.Localization;
 using GoalMaker.App.Shell;
 using GoalMaker.App.Startup;
@@ -373,6 +374,81 @@ public sealed class PageSnapshots
         var draft = ComposerParser.Parse(line, planner.Time.GetLocalNow().DateTime) with { PlannedDate = day };
         Assert.NotNull(planner.Tasks.Add(draft));
         planner.Time.Advance(TimeSpan.FromSeconds(1));
+    }
+
+    // The Day Dial (docs/day-dial.md): today, a block held mid-drag, and tomorrow, in two themes.
+    [Fact(Explicit = true)]
+    public void DayDial() => OnUiThread(folder =>
+    {
+        var size = new Size(1250, 940);
+        foreach (var (themeId, mode) in new[] { ("track", GoalMaker.Core.Settings.ThemeMode.Dark), ("sunrise", GoalMaker.Core.Settings.ThemeMode.Light), ("night", GoalMaker.Core.Settings.ThemeMode.Dark), ("electric", GoalMaker.Core.Settings.ThemeMode.Light) })
+        {
+            using var planner = new TestPlanner();
+            var strings = new ResourceStrings(Application.Current);
+            planner.Settings.Appearance = Appearance.Default with { ThemeId = themeId, Mode = mode };
+            using var theme = Theme(planner);
+            DialSeed(planner);
+            DialViewModel Face() => new(
+                planner.Tasks, planner.Areas, planner.Habits,
+                new HabitsViewModel(planner.Habits, planner.Goals, planner.Settings, strings, planner.Time, () => true, action => action()),
+                planner.Events, planner.Settings, strings, theme.SwatchBrush, planner.Time, planner.Tick, action => action(), _ => { }, () => { });
+
+            using var today = Face();
+            var page = new DialPage(today, theme);
+            Save(page, folder, $"dial-today-{themeId}", size);
+
+            // Lunch held and dragged towards the report, not let go: the ghost and the neighbours show.
+            var ring = (DialRing)page.FindName("Ring");
+            var lunch = ring.Children.OfType<DialArc>().Single(arc => arc.Item.Title == "Lunch with Sam");
+            Assert.True(ring.Press(OnRing(ring, 13 * 60), lunch));
+            ring.DragTo(OnRing(ring, (12 * 60) + 15));
+            ring.DragTo(OnRing(ring, (11 * 60) + 15));
+            Save(page, folder, $"dial-drag-{themeId}", size);
+            ring.LetGo(OnRing(ring, (11 * 60) + 15));
+            Save(page, folder, $"dial-moved-{themeId}", size);
+
+            using var tomorrow = Face();
+            tomorrow.IsTomorrow = true;
+            Save(new DialPage(tomorrow, theme), folder, $"dial-tomorrow-{themeId}", size);
+        }
+    });
+
+    private static Point OnRing(DialRing ring, int minute) =>
+        DialGeometry.At(new Point(ring.Width / 2, ring.Height / 2), DialRules.RingRadius, minute);
+
+    private static void DialSeed(TestPlanner planner)
+    {
+        var work = planner.Areas.Create("Work")!;
+        var home = planner.Areas.Create("Home")!;
+        string Plan(string title, int day, string? at, int? length, string? area = null)
+        {
+            var draft = new ComposerDraft(title, Today.AddDays(day), at is null ? null : TimeOnly.Parse(at, System.Globalization.CultureInfo.InvariantCulture), [], area, null, false, false, null, null, [], length);
+            var id = planner.Tasks.Add(draft)!.Id;
+            planner.Time.Advance(TimeSpan.FromSeconds(1));
+            return id;
+        }
+
+        planner.Tasks.SetDone(Plan("Morning run", 0, "07:30", 45), true);
+        planner.Tasks.SetTopPriority(Plan("Write the quarter report", 0, "09:00", 120, work.Name), true);
+        Plan("Team call", 0, "10:30", 45, work.Name);
+        Plan("Lunch with Sam", 0, "12:30", 60);
+        Plan("Review the budget", 0, "15:00", 60, work.Name);
+        Plan("Fix the kitchen shelf", 0, "17:30", 90, home.Name);
+        Plan("Cook dinner", 0, "19:00", 45, home.Name);
+        Plan("Read a chapter", 0, "22:00", null);
+        Plan("Answer the landlord", 0, null, 20, home.Name);
+        Plan("Order contact lenses", 0, null, null);
+        Plan("Renew the bus pass", -2, null, 15);
+        Plan("Dentist check", 1, "08:30", 45);
+        planner.Tasks.SetTopPriority(Plan("Prepare slides", 1, "10:00", 90, work.Name), true);
+        Plan("Plan the trip", 1, "18:00", 60);
+        Plan("Water the plants", 1, null, 10, home.Name);
+        foreach (var (name, emoji, at) in new[] { ("Vitamins", "💊", (TimeOnly?)new TimeOnly(8, 0)), ("Stretch", "🧘", new TimeOnly(21, 0)), ("Walk", "🚶", null) })
+        {
+            planner.Habits.Add(new HabitDraft(name, Today.AddDays(-20)) { Emoji = emoji, RemindAt = at });
+        }
+
+        planner.Events.Add(new EventDraft("Visitors from Brno", Today, Today.AddDays(1), null, null));
     }
 
     [Fact(Explicit = true)]

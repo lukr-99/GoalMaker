@@ -74,6 +74,7 @@ import com.goalmaker.app.ui.components.AppSnackbarHost
 import com.goalmaker.app.ui.components.CopiedIds
 import com.goalmaker.app.ui.components.ScreenTitle
 import com.goalmaker.app.R
+import com.goalmaker.app.ui.composer.lengthLabel
 import com.goalmaker.app.application.planning.GoalHorizon
 import com.goalmaker.app.application.planning.ProjectRules
 import com.goalmaker.app.application.planning.StepItem
@@ -152,6 +153,7 @@ fun TaskScreen(viewModel: TaskViewModel, onBack: () -> Unit) {
             Notes(task.notes, saved = notesSave, onEdit = viewModel::editNotes, onSave = viewModel::saveNotes)
             HorizontalDivider()
             Schedule(task, onSchedule = viewModel::schedule, onDeadline = viewModel::setDeadline)
+            LengthField(task, viewModel::setDuration)
             AreaField(task, state, onArea = viewModel::setArea)
             ProjectField(task, state, onProject = viewModel::setProject)
             GoalField(task, state, onGoal = viewModel::setGoal)
@@ -346,6 +348,32 @@ private fun Schedule(task: TaskItem, onSchedule: (LocalDate?, LocalTime?) -> Uni
         }
     }
 }
+
+@Composable
+private fun LengthField(task: TaskItem, onLength: (Int?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Field(
+            label = stringResource(R.string.task_length),
+            value = task.durationMinutes?.let { lengthLabel(it) } ?: stringResource(R.string.task_no_length),
+            onClick = { open = true },
+            onClear = task.durationMinutes?.let { { onLength(null) } },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            TASK_LENGTHS.forEach { minutes ->
+                DropdownMenuItem(
+                    text = { Text(lengthLabel(minutes)) },
+                    onClick = {
+                        open = false
+                        onLength(minutes)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private val TASK_LENGTHS = listOf(15, 30, 45, 60, 90, 120, 180, 240, 360, 480)
 
 @Composable
 private fun AreaField(task: TaskItem, state: TaskUiState, onArea: (String?) -> Unit) {

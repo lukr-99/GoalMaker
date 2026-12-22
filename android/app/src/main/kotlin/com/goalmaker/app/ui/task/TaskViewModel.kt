@@ -126,6 +126,9 @@ class TaskViewModel(
 
     fun schedule(day: LocalDate?, time: LocalTime?) = write { tasks.schedule(taskId, day, time) }
 
+    /** How long it takes, or nothing (docs/day-dial.md). */
+    fun setDuration(minutes: Int?) = write { tasks.setDuration(taskId, minutes) }
+
     fun setDeadline(day: LocalDate?) = write { tasks.setDeadline(taskId, day) }
 
     fun setArea(areaId: String?) = write { tasks.setArea(taskId, areaId) }

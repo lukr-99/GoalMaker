@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Composer lines and the drafts they give (docs/composer.md). 'marked' is the line with each recognized part written as [[kind:text]]; the input is the line without the brackets, and the expected spans are the bracketed parts (kind, start, end in UTF-16 code units). 'expect' lists only fields that differ from the defaults. 'now' is local time; the day rolls over at 'rolloverHour'. 2026-09-18 is a Friday.",
+  "description": "Composer lines and the drafts they give (docs/composer.md). 'marked' is the line with each recognized part written as [[kind:text]]; the input is the line without the brackets, and the expected spans are the bracketed parts (kind, start, end in UTF-16 code units). 'length' is minutes, 5 to 1440. 'expect' lists only fields that differ from the defaults. 'now' is local time; the day rolls over at 'rolloverHour'. 2026-09-18 is a Friday.",
   "defaults": {
     "now": "2026-09-18T14:05",
     "rolloverHour": 4,
@@ -12,7 +12,7 @@
       "project": null,
       "topPriority": false,
       "idea": false,
-      "repeat": null,
+      "repeat": null, "length": null,
       "command": null
     }
   },
@@ -110,6 +110,27 @@
     { "name": "a want with its title", "marked": "[[command:/want]] Trail shoes", "expect": { "title": "", "command": { "name": "want", "argument": "Trail shoes", "known": true } } },
     { "name": "a want without a title yet", "marked": "[[command:/want]]", "expect": { "title": "", "command": { "name": "want", "argument": "", "known": true } } },
     { "name": "an unknown command", "marked": "[[command:/dance]] now", "expect": { "title": "", "command": { "name": "dance", "argument": "now", "known": false } } },
-    { "name": "a slash without a letter isn't a command", "marked": "/ 2 split", "expect": { "title": "/ 2 split" } }
+    { "name": "a slash without a letter isn't a command", "marked": "/ 2 split", "expect": { "title": "/ 2 split" } },
+    { "name": "a length in minutes at the end", "marked": "Stretch [[length:45m]]", "expect": { "title": "Stretch", "length": 45 } },
+    { "name": "minutes spelled min", "marked": "Stretch [[length:90min]]", "expect": { "title": "Stretch", "length": 90 } },
+    { "name": "a length in hours", "marked": "Deep work [[length:2h]]", "expect": { "title": "Deep work", "length": 120 } },
+    { "name": "hours with a decimal point", "marked": "Deep work [[length:1.5h]]", "expect": { "title": "Deep work", "length": 90 } },
+    { "name": "hours with a decimal comma", "marked": "Deep work [[length:1,5h]]", "expect": { "title": "Deep work", "length": 90 } },
+    { "name": "hours and minutes", "marked": "Gym [[length:1h30]]", "expect": { "title": "Gym", "length": 90 } },
+    { "name": "hours and minutes with a unit", "marked": "Gym [[length:1h30m]]", "expect": { "title": "Gym", "length": 90 } },
+    { "name": "for before a length", "marked": "Read [[length:for 30m]]", "expect": { "title": "Read", "length": 30 } },
+    { "name": "a time and a length", "marked": "gym [[time:18:00]] [[length:1h]]", "expect": { "title": "gym", "plannedDate": "2026-09-18", "plannedTime": "18:00", "length": 60 } },
+    { "name": "a range is a time and a length, and a passed time means tomorrow", "marked": "Report [[time:14-15:30]]", "expect": { "title": "Report", "plannedDate": "2026-09-19", "plannedTime": "14:00", "length": 90 } },
+    { "name": "a range with an en dash after at", "marked": "Report [[time:at 16:00–17:00]]", "expect": { "title": "Report", "plannedDate": "2026-09-18", "plannedTime": "16:00", "length": 60 } },
+    { "name": "a range with one am or pm", "marked": "Call [[time:3-4pm]]", "expect": { "title": "Call", "plannedDate": "2026-09-18", "plannedTime": "15:00", "length": 60 } },
+    { "name": "a range over midnight", "marked": "Party [[time:23:00-1:30]]", "expect": { "title": "Party", "plannedDate": "2026-09-18", "plannedTime": "23:00", "length": 150 } },
+    { "name": "a length after a range wins", "marked": "Report [[time:16:00-17:00]] [[length:2h]]", "expect": { "title": "Report", "plannedDate": "2026-09-18", "plannedTime": "16:00", "length": 120 } },
+    { "name": "a length at the start", "marked": "[[length:20m]] stretch", "expect": { "title": "stretch", "length": 20 } },
+    { "name": "the last length wins", "marked": "Run [[length:20m]] [[length:30m]]", "expect": { "title": "Run", "length": 30 } },
+    { "name": "a length in the middle stays text", "marked": "Buy 5m cable today please", "expect": { "title": "Buy 5m cable today please" } },
+    { "name": "bare numbers in a range stay text", "marked": "Read chapters 3-5", "expect": { "title": "Read chapters 3-5" } },
+    { "name": "a length under five minutes stays text", "marked": "Plank 2m", "expect": { "title": "Plank 2m" } },
+    { "name": "a length over a day stays text", "marked": "Trip 30h", "expect": { "title": "Trip 30h" } },
+    { "name": "a backslash keeps a length as text", "marked": "Swim \\100m", "expect": { "title": "Swim 100m" } }
   ]
 }

@@ -52,6 +52,7 @@ time; it is gone when the app closes.
   deletes, even if it were listed: all the `delete_*` tools, and every tool marked destructive or
   named `remove_*` (`remove_step`, `remove_reminder`, `undo_change`, which can delete what it undoes). A call for a tool it wasn't
   offered is refused before anything runs. Asked to delete, it says the owner can do it in the app.
+- **Set a task's length.** `length_minutes` isn't offered, to keep the declarations small.
 - **Say who made a task.** `made_by` isn't offered; a task added in the chat is the owner's.
 - Reach another owner's rows, or anything the owner's own session can't reach.
 - Read the web or anything outside GoalMaker.

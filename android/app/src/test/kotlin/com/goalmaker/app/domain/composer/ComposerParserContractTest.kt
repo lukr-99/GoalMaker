@@ -61,6 +61,7 @@ class ComposerParserContractTest {
             "topPriority" to JsonPrimitive(draft.topPriority),
             "idea" to JsonPrimitive(draft.idea),
             "repeat" to text(draft.repeat),
+            "length" to (draft.durationMinutes?.let(::JsonPrimitive) ?: JsonNull),
             "command" to (
                 draft.command?.let {
                     JsonObject(mapOf("name" to JsonPrimitive(it.name), "argument" to JsonPrimitive(it.argument), "known" to JsonPrimitive(it.known)))

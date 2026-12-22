@@ -318,7 +318,8 @@ public sealed class AppGraph : IDisposable
             Projects,
             OpenProject,
             kind == ListKind.Today ? Events : null,
-            OpenEvent);
+            OpenEvent,
+            kind == ListKind.Today ? () => PageRequested?.Invoke(this, AppPage.Dial) : null);
 
         // An event on Today's line opens its editor over the calendar (docs/calendar.md).
         void OpenEvent(string id)
@@ -409,6 +410,10 @@ public sealed class AppGraph : IDisposable
         AllTasks = new AllTasksViewModel(
             Tasks, Areas, Tags, Projects, Settings, strings, Theme.AreaBrush, TimeProvider.System, runOnUi, id => OpenTask(id, AppPage.AllTasks), OpenProject);
         Focus = new FocusViewModel(Tasks, Areas, Tags, Projects, Settings, strings, Theme.AreaBrush, TimeProvider.System, runOnUi);
+        // The Day Dial (docs/day-dial.md): the same tasks, habits and events, on a ring.
+        Dial = new DialViewModel(
+            Tasks, Areas, Habits, HabitsPage, Events, Settings, strings, Theme.SwatchBrush, TimeProvider.System, tick, runOnUi,
+            id => OpenTask(id, AppPage.Dial), OpenPlan);
         QuickAdd = Composer(_ => null);
         TrayFlyout = new TrayFlyoutViewModel(
             Tasks,
@@ -733,6 +738,8 @@ public sealed class AppGraph : IDisposable
 
     public ListViewModel Today { get; }
 
+    public DialViewModel Dial { get; }
+
     public ListViewModel Tomorrow { get; }
 
     public ListViewModel Inbox { get; }
@@ -780,6 +787,7 @@ public sealed class AppGraph : IDisposable
         periodicSync?.Cancel();
         periodicSync?.Dispose();
         dayCheck.Dispose();
+        Dial.Dispose();
         tick.Dispose();
         _ = changeFeed.DisposeAsync().AsTask();
         Theme.Dispose();
@@ -1160,6 +1168,7 @@ public sealed class AppGraph : IDisposable
     {
         shownDay = PlanningDay.Of(DateTime.Now, Settings.DayStartHour);
         Today.Refresh();
+        Dial.Refresh();
         Tomorrow.Refresh();
         Inbox.Refresh();
         Plan.Refresh();

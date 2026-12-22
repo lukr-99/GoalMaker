@@ -1,0 +1,1029 @@
+{
+  "schema": 1,
+  "description": "The Day Dial's rules (docs/day-dial.md). Minutes are day minutes, counted from the planning date's midnight, so 01:30 with a 04:00 start is 1530. 'dayMinute': a clock time as a day minute. 'angle': degrees on the ring, noon at the top (0), clockwise. 'snap': to a step, halves up. 'fit': a start held inside the day. 'sleep': the wake and bed clock times as day minutes. 'lanes': id to [lane, lanes in its cluster]. 'booked': the stretches two or more blocks cover. 'makeRoom': the new starts of the blocks that step aside for 'moved' (fixed blocks never move). 'freeSlot': the first free start at or after 'from', or null. 'capacity': over and free for open tasks (start null: untimed; length null: 30), with 'from' the time looked at; 'waiting' counts open blocks already past, which are not in the load; 'bookedTwice' is minutes. 'release': what a drag or hold ends in (radius and grabRadius in ring units: ring 300 to 384, centre under 190, past the edge over 446; speed outwards in units per ms; over: a drop target under the pointer). 'light': the sky at a clock minute (alpha within 0.0005). 'safeAlpha': the strongest wash up to 'wish', in steps of 0.01 down, that keeps every text on every surface at 4.5:1 (within 0.0005).",
+  "dayMinute": [
+    {
+      "name": "the small hours belong to the day before",
+      "clock": "01:30",
+      "startHour": 4,
+      "expect": 1530
+    },
+    {
+      "name": "the start hour itself begins the day",
+      "clock": "04:00",
+      "startHour": 4,
+      "expect": 240
+    },
+    {
+      "name": "just before the start hour is the end of the day",
+      "clock": "03:59",
+      "startHour": 4,
+      "expect": 1679
+    },
+    {
+      "name": "midnight with a midnight start",
+      "clock": "00:00",
+      "startHour": 0,
+      "expect": 0
+    },
+    {
+      "name": "an afternoon",
+      "clock": "14:15",
+      "startHour": 4,
+      "expect": 855
+    }
+  ],
+  "angle": [
+    {
+      "name": "noon is at the top",
+      "minute": 720,
+      "expect": 0.0
+    },
+    {
+      "name": "18:00 is a quarter round",
+      "minute": 1080,
+      "expect": 90.0
+    },
+    {
+      "name": "midnight is at the bottom",
+      "minute": 1440,
+      "expect": 180.0
+    },
+    {
+      "name": "06:00 is on the left",
+      "minute": 360,
+      "expect": 270.0
+    },
+    {
+      "name": "01:30 past midnight",
+      "minute": 1530,
+      "expect": 202.5
+    }
+  ],
+  "snap": [
+    {
+      "name": "down to a quarter",
+      "minute": 547,
+      "step": 15,
+      "expect": 540
+    },
+    {
+      "name": "up to a quarter",
+      "minute": 548,
+      "step": 15,
+      "expect": 555
+    },
+    {
+      "name": "to five minutes",
+      "minute": 548,
+      "step": 5,
+      "expect": 550
+    },
+    {
+      "name": "a half step goes up",
+      "minute": 555,
+      "step": 30,
+      "expect": 570
+    },
+    {
+      "name": "already on the step",
+      "minute": 600,
+      "step": 15,
+      "expect": 600
+    }
+  ],
+  "fit": [
+    {
+      "name": "inside the day stays",
+      "start": 600,
+      "length": 60,
+      "startHour": 4,
+      "expect": 600
+    },
+    {
+      "name": "before the day starts",
+      "start": 100,
+      "length": 60,
+      "startHour": 4,
+      "expect": 240
+    },
+    {
+      "name": "past the seam is pulled back",
+      "start": 1650,
+      "length": 60,
+      "startHour": 4,
+      "expect": 1620
+    }
+  ],
+  "sleep": [
+    {
+      "name": "the defaults",
+      "wake": "07:00",
+      "bed": "23:00",
+      "startHour": 4,
+      "expect": {
+        "wake": 420,
+        "bed": 1380
+      }
+    },
+    {
+      "name": "bed after midnight",
+      "wake": "08:00",
+      "bed": "00:30",
+      "startHour": 4,
+      "expect": {
+        "wake": 480,
+        "bed": 1470
+      }
+    },
+    {
+      "name": "bed at midnight",
+      "wake": "07:00",
+      "bed": "00:00",
+      "startHour": 4,
+      "expect": {
+        "wake": 420,
+        "bed": 1440
+      }
+    },
+    {
+      "name": "wake before the day starts",
+      "wake": "03:00",
+      "bed": "23:00",
+      "startHour": 4,
+      "expect": {
+        "wake": 240,
+        "bed": 1380
+      }
+    },
+    {
+      "name": "bed after midnight with a midnight start",
+      "wake": "07:00",
+      "bed": "00:30",
+      "startHour": 0,
+      "expect": {
+        "wake": 420,
+        "bed": 1470
+      }
+    }
+  ],
+  "lanes": [
+    {
+      "name": "two overlap, a third follows",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 0,
+          "end": 60
+        },
+        {
+          "id": "b",
+          "start": 30,
+          "end": 90
+        },
+        {
+          "id": "c",
+          "start": 90,
+          "end": 120
+        }
+      ],
+      "expect": {
+        "a": [
+          0,
+          2
+        ],
+        "b": [
+          1,
+          2
+        ],
+        "c": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "name": "one block",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 600,
+          "end": 660
+        }
+      ],
+      "expect": {
+        "a": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "name": "the longer goes first and a lane is reused",
+      "blocks": [
+        {
+          "id": "short",
+          "start": 600,
+          "end": 630
+        },
+        {
+          "id": "long",
+          "start": 600,
+          "end": 720
+        },
+        {
+          "id": "next",
+          "start": 630,
+          "end": 690
+        }
+      ],
+      "expect": {
+        "long": [
+          0,
+          2
+        ],
+        "short": [
+          1,
+          2
+        ],
+        "next": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "a tie goes by id",
+      "blocks": [
+        {
+          "id": "b",
+          "start": 600,
+          "end": 660
+        },
+        {
+          "id": "a",
+          "start": 600,
+          "end": 660
+        }
+      ],
+      "expect": {
+        "a": [
+          0,
+          2
+        ],
+        "b": [
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "booked": [
+    {
+      "name": "nested and crossing blocks",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 60,
+          "end": 180
+        },
+        {
+          "id": "b",
+          "start": 120,
+          "end": 240
+        },
+        {
+          "id": "c",
+          "start": 150,
+          "end": 160
+        },
+        {
+          "id": "d",
+          "start": 240,
+          "end": 300
+        }
+      ],
+      "expect": [
+        [
+          120,
+          180
+        ]
+      ]
+    },
+    {
+      "name": "back to back is not double booked",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 60,
+          "end": 120
+        },
+        {
+          "id": "b",
+          "start": 120,
+          "end": 180
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "touching stretches merge",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "id": "b",
+          "start": 50,
+          "end": 100
+        },
+        {
+          "id": "c",
+          "start": 100,
+          "end": 200
+        },
+        {
+          "id": "d",
+          "start": 100,
+          "end": 150
+        }
+      ],
+      "expect": [
+        [
+          50,
+          150
+        ]
+      ]
+    }
+  ],
+  "makeRoom": [
+    {
+      "name": "neighbours step later, over a done block",
+      "blocks": [
+        {
+          "id": "m",
+          "start": 100,
+          "end": 160
+        },
+        {
+          "id": "a",
+          "start": 130,
+          "end": 160
+        },
+        {
+          "id": "b",
+          "start": 170,
+          "end": 200
+        },
+        {
+          "id": "e",
+          "start": 200,
+          "end": 260,
+          "fixed": true
+        },
+        {
+          "id": "z",
+          "start": 600,
+          "end": 630
+        }
+      ],
+      "moved": "m",
+      "min": 0,
+      "max": 1440,
+      "expect": {
+        "a": 160,
+        "b": 260
+      }
+    },
+    {
+      "name": "an earlier block is pushed back",
+      "blocks": [
+        {
+          "id": "m",
+          "start": 50,
+          "end": 110
+        },
+        {
+          "id": "a",
+          "start": 40,
+          "end": 70
+        }
+      ],
+      "moved": "m",
+      "min": 0,
+      "max": 1440,
+      "expect": {
+        "a": 20
+      }
+    },
+    {
+      "name": "no room before the day's edge, so it stays",
+      "blocks": [
+        {
+          "id": "m",
+          "start": 10,
+          "end": 70
+        },
+        {
+          "id": "a",
+          "start": 0,
+          "end": 30
+        }
+      ],
+      "moved": "m",
+      "min": 0,
+      "max": 1440,
+      "expect": {}
+    },
+    {
+      "name": "free blocks stay where they are",
+      "blocks": [
+        {
+          "id": "m",
+          "start": 300,
+          "end": 360
+        },
+        {
+          "id": "a",
+          "start": 100,
+          "end": 160
+        },
+        {
+          "id": "b",
+          "start": 500,
+          "end": 560
+        }
+      ],
+      "moved": "m",
+      "min": 0,
+      "max": 1440,
+      "expect": {}
+    },
+    {
+      "name": "a chain on both sides",
+      "blocks": [
+        {
+          "id": "m",
+          "start": 600,
+          "end": 720
+        },
+        {
+          "id": "a",
+          "start": 690,
+          "end": 750
+        },
+        {
+          "id": "b",
+          "start": 750,
+          "end": 780
+        },
+        {
+          "id": "c",
+          "start": 540,
+          "end": 630
+        },
+        {
+          "id": "d",
+          "start": 500,
+          "end": 540
+        }
+      ],
+      "moved": "m",
+      "min": 240,
+      "max": 1680,
+      "expect": {
+        "a": 720,
+        "b": 780,
+        "c": 510,
+        "d": 470
+      }
+    },
+    {
+      "name": "a moved block that is not there",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 0,
+          "end": 30
+        }
+      ],
+      "moved": "m",
+      "min": 0,
+      "max": 1440,
+      "expect": {}
+    }
+  ],
+  "freeSlot": [
+    {
+      "name": "fits between",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 60,
+          "end": 120
+        },
+        {
+          "id": "b",
+          "start": 150,
+          "end": 180
+        }
+      ],
+      "from": 61,
+      "length": 30,
+      "max": 1440,
+      "step": 15,
+      "expect": 120
+    },
+    {
+      "name": "too long for the gap",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 60,
+          "end": 120
+        },
+        {
+          "id": "b",
+          "start": 150,
+          "end": 180
+        }
+      ],
+      "from": 61,
+      "length": 45,
+      "max": 1440,
+      "step": 15,
+      "expect": 180
+    },
+    {
+      "name": "before everything",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 60,
+          "end": 120
+        },
+        {
+          "id": "b",
+          "start": 150,
+          "end": 180
+        }
+      ],
+      "from": 0,
+      "length": 60,
+      "max": 1440,
+      "step": 15,
+      "expect": 0
+    },
+    {
+      "name": "nothing left in the day",
+      "blocks": [
+        {
+          "id": "a",
+          "start": 60,
+          "end": 120
+        },
+        {
+          "id": "b",
+          "start": 150,
+          "end": 180
+        }
+      ],
+      "from": 1430,
+      "length": 30,
+      "max": 1440,
+      "step": 15,
+      "expect": null
+    }
+  ],
+  "capacity": [
+    {
+      "name": "untimed and a block still ahead",
+      "tasks": [
+        {
+          "start": 1200,
+          "length": 120
+        },
+        {
+          "start": null,
+          "length": 90
+        }
+      ],
+      "from": 1260,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 150,
+        "room": 120,
+        "over": 30,
+        "waiting": 0,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "a block whose time has passed waits and is not counted",
+      "tasks": [
+        {
+          "start": 540,
+          "length": 60
+        },
+        {
+          "start": 840,
+          "length": 60
+        },
+        {
+          "start": null,
+          "length": 30
+        }
+      ],
+      "from": 1320,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 30,
+        "room": 60,
+        "over": -30,
+        "waiting": 2,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "no length counts as 30",
+      "tasks": [
+        {
+          "start": null,
+          "length": null
+        },
+        {
+          "start": 600,
+          "length": null
+        }
+      ],
+      "from": 540,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 60,
+        "room": 840,
+        "over": -780,
+        "waiting": 0,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "done tasks add nothing",
+      "tasks": [
+        {
+          "start": 600,
+          "length": 60,
+          "done": true
+        },
+        {
+          "start": null,
+          "length": 60,
+          "done": true
+        }
+      ],
+      "from": 540,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 0,
+        "room": 840,
+        "over": -840,
+        "waiting": 0,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "before waking the day starts at wake",
+      "tasks": [
+        {
+          "start": null,
+          "length": 60
+        }
+      ],
+      "from": 300,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 60,
+        "room": 960,
+        "over": -900,
+        "waiting": 0,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "after bed there is no room",
+      "tasks": [
+        {
+          "start": null,
+          "length": 60
+        }
+      ],
+      "from": 1410,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 60,
+        "room": 0,
+        "over": 60,
+        "waiting": 0,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "a day that ends after midnight",
+      "tasks": [
+        {
+          "start": 1470,
+          "length": 60
+        }
+      ],
+      "from": 1380,
+      "wake": 420,
+      "bed": 1530,
+      "expect": {
+        "load": 60,
+        "room": 150,
+        "over": -90,
+        "waiting": 0,
+        "bookedTwice": 0
+      }
+    },
+    {
+      "name": "booked twice",
+      "tasks": [
+        {
+          "start": 600,
+          "length": 90
+        },
+        {
+          "start": 660,
+          "length": 60
+        },
+        {
+          "start": null,
+          "length": 15
+        }
+      ],
+      "from": 480,
+      "wake": 420,
+      "bed": 1380,
+      "expect": {
+        "load": 165,
+        "room": 900,
+        "over": -735,
+        "waiting": 0,
+        "bookedTwice": 30
+      }
+    }
+  ],
+  "release": [
+    {
+      "name": "a still press does nothing",
+      "moved": false,
+      "completable": true,
+      "heldMs": 200,
+      "expect": "none"
+    },
+    {
+      "name": "a full hold let go completes",
+      "moved": false,
+      "completable": true,
+      "heldMs": 800,
+      "expect": "complete"
+    },
+    {
+      "name": "a long press that turned into a drag is a move",
+      "moved": true,
+      "completable": true,
+      "heldMs": 2000,
+      "expect": "move"
+    },
+    {
+      "name": "holding something that can't be completed",
+      "moved": false,
+      "completable": false,
+      "heldMs": 900,
+      "expect": "none"
+    },
+    {
+      "name": "an end dragged is a resize",
+      "moved": true,
+      "edge": "end",
+      "radius": 100,
+      "expect": "resize"
+    },
+    {
+      "name": "dropped on the ring",
+      "moved": true,
+      "radius": 340,
+      "grabRadius": 340,
+      "expect": "move"
+    },
+    {
+      "name": "dropped on the middle",
+      "moved": true,
+      "radius": 150,
+      "grabRadius": 340,
+      "expect": "untime"
+    },
+    {
+      "name": "dragged past the edge",
+      "moved": true,
+      "radius": 450,
+      "grabRadius": 340,
+      "expect": "tomorrow"
+    },
+    {
+      "name": "grabbed near the rim, not far enough to leave",
+      "moved": true,
+      "radius": 450,
+      "grabRadius": 410,
+      "expect": "move"
+    },
+    {
+      "name": "flicked outwards",
+      "moved": true,
+      "radius": 400,
+      "grabRadius": 340,
+      "speed": 1.5,
+      "expect": "tomorrow"
+    },
+    {
+      "name": "a fast move inside the ring is not a flick",
+      "moved": true,
+      "radius": 360,
+      "grabRadius": 340,
+      "speed": 2.0,
+      "expect": "move"
+    },
+    {
+      "name": "on the tomorrow target",
+      "moved": true,
+      "radius": 340,
+      "grabRadius": 340,
+      "over": "tomorrow",
+      "expect": "tomorrow"
+    },
+    {
+      "name": "on the no time target",
+      "moved": true,
+      "radius": 340,
+      "grabRadius": 340,
+      "over": "untime",
+      "expect": "untime"
+    }
+  ],
+  "light": [
+    {
+      "name": "midnight",
+      "minute": 0,
+      "expect": {
+        "tint": [
+          40,
+          60,
+          160
+        ],
+        "alpha": 0.22,
+        "daylight": false
+      }
+    },
+    {
+      "name": "dawn",
+      "minute": 390,
+      "expect": {
+        "tint": [
+          255,
+          130,
+          80
+        ],
+        "alpha": 0.24,
+        "daylight": true
+      }
+    },
+    {
+      "name": "noon",
+      "minute": 720,
+      "expect": {
+        "tint": [
+          176,
+          204,
+          219
+        ],
+        "alpha": 0.095,
+        "daylight": true
+      }
+    },
+    {
+      "name": "evening",
+      "minute": 1155,
+      "expect": {
+        "tint": [
+          255,
+          100,
+          70
+        ],
+        "alpha": 0.26,
+        "daylight": true
+      }
+    },
+    {
+      "name": "late night",
+      "minute": 1350,
+      "expect": {
+        "tint": [
+          65,
+          65,
+          170
+        ],
+        "alpha": 0.22,
+        "daylight": false
+      }
+    },
+    {
+      "name": "past midnight",
+      "minute": 1530,
+      "expect": {
+        "tint": [
+          46,
+          63,
+          163
+        ],
+        "alpha": 0.214,
+        "daylight": false
+      }
+    }
+  ],
+  "safeAlpha": [
+    {
+      "name": "black text on white keeps the whole wish",
+      "tint": [
+        255,
+        130,
+        80
+      ],
+      "wish": 0.24,
+      "surfaces": [
+        "#FFFFFF"
+      ],
+      "texts": [
+        "#000000"
+      ],
+      "expect": 0.24
+    },
+    {
+      "name": "muted text cuts the wash down",
+      "tint": [
+        255,
+        100,
+        70
+      ],
+      "wish": 0.26,
+      "surfaces": [
+        "#FFFFFF"
+      ],
+      "texts": [
+        "#6B6B6B"
+      ],
+      "expect": 0.15
+    },
+    {
+      "name": "text already under 4.5 gets no wash",
+      "tint": [
+        40,
+        60,
+        160
+      ],
+      "wish": 0.22,
+      "surfaces": [
+        "#FFFFFF"
+      ],
+      "texts": [
+        "#999999"
+      ],
+      "expect": 0
+    },
+    {
+      "name": "a dark surface",
+      "tint": [
+        255,
+        200,
+        110
+      ],
+      "wish": 0.14,
+      "surfaces": [
+        "#000000",
+        "#161616"
+      ],
+      "texts": [
+        "#FFFFFF",
+        "#8A8A8A"
+      ],
+      "expect": 0.07
+    }
+  ]
+}

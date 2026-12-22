@@ -16,6 +16,7 @@ import com.goalmaker.app.domain.planning.RitualReminder
 import com.goalmaker.app.domain.settings.Appearance
 import com.goalmaker.app.domain.settings.BoardView
 import com.goalmaker.app.domain.settings.ComposerMode
+import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.settings.GoalsView
 import com.goalmaker.app.domain.settings.PickedDaysAdd
 import com.goalmaker.app.domain.update.UpdatePostponement
@@ -57,6 +58,30 @@ class SharedPreferencesSettingsStore(private val preferences: SharedPreferences)
         val valid = hour.coerceIn(PlanningDay.START_HOURS)
         preferences.edit { putInt(DAY_START_HOUR, valid) }
         startHour.value = valid
+    }
+
+    private val dialSettings = MutableStateFlow(readDial())
+    override val dial: StateFlow<DialSettings> = dialSettings.asStateFlow()
+
+    override fun setDial(settings: DialSettings) {
+        preferences.edit {
+            putInt(DIAL_WAKE, settings.wake.toSecondOfDay())
+            putInt(DIAL_BED, settings.bed.toSecondOfDay())
+            putInt(DIAL_SNAP, settings.snap)
+            putBoolean(DIAL_MAKE_ROOM, settings.makeRoom)
+        }
+        dialSettings.value = settings
+    }
+
+    private fun readDial(): DialSettings {
+        fun time(key: String, unset: LocalTime) =
+            LocalTime.ofSecondOfDay(preferences.getInt(key, unset.toSecondOfDay()).toLong().coerceIn(0, SECONDS_PER_DAY - 1L))
+        return DialSettings(
+            wake = time(DIAL_WAKE, DialSettings.DEFAULT.wake),
+            bed = time(DIAL_BED, DialSettings.DEFAULT.bed),
+            snap = preferences.getInt(DIAL_SNAP, DialSettings.DEFAULT.snap).takeIf { it in DialSettings.SNAPS } ?: DialSettings.DEFAULT.snap,
+            makeRoom = preferences.getBoolean(DIAL_MAKE_ROOM, DialSettings.DEFAULT.makeRoom),
+        )
     }
 
     private val quiet = MutableStateFlow(readQuietHours())
@@ -324,6 +349,10 @@ class SharedPreferencesSettingsStore(private val preferences: SharedPreferences)
         const val COMPLETION_SOUND = "completion_sound"
         const val COMPACT_HABITS = "compact_habits"
         const val DAY_START_HOUR = "day_start_hour"
+        const val DIAL_WAKE = "dial_wake"
+        const val DIAL_BED = "dial_bed"
+        const val DIAL_SNAP = "dial_snap"
+        const val DIAL_MAKE_ROOM = "dial_make_room"
         const val QUIET_START = "quiet_hours_start"
         const val QUIET_END = "quiet_hours_end"
         const val REMINDED_UNTIL = "reminded_until"

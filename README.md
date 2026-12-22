@@ -60,6 +60,8 @@ says otherwise:
 - **Quotes (M11):** the owner's own motivational quotes in one synced list on both apps, picked by
   the Motivation widget, with the words the widgets already had copied in so an update never loses
   them ([docs/quotes.md](docs/quotes.md)).
+- **Day Dial (M12):** today and tomorrow as a 24-hour ring on both apps: drag to schedule and resize,
+  over and free at a glance, lengths for tasks ([docs/day-dial.md](docs/day-dial.md)).
 - **About:** a page from Settings with who made GoalMaker, links for feedback and bug reports, what
   the app keeps and where, and the credits ([docs/about.md](docs/about.md)).
 

@@ -50,6 +50,12 @@ public sealed class JsonSettingsStore : ISettingsStore
         set => Save(document with { QuietHoursStart = value.Start, QuietHoursEnd = value.End });
     }
 
+    public DialOptions Dial
+    {
+        get => new(document.DialWake, document.DialBed, document.DialSnap == 5 ? 5 : 15, document.DialMakeRoom);
+        set => Save(document with { DialWake = value.Wake, DialBed = value.Bed, DialSnap = value.Snap, DialMakeRoom = value.MakeRoom });
+    }
+
     public TimeOnly? PlanTomorrowReminder
     {
         get => document.PlanTomorrowReminder;

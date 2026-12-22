@@ -90,6 +90,7 @@ public sealed partial class PlacesViewModel : ObservableObject
     public string Label(string place) => strings.Get(place switch
     {
         PlaceRules.Today => "Nav.Today",
+        PlaceRules.Dial => "Nav.Dial",
         PlaceRules.Tomorrow => "Nav.Tomorrow",
         PlaceRules.Inbox => "Nav.Inbox",
         PlaceRules.Calendar => "Nav.Calendar",

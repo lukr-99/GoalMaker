@@ -119,6 +119,8 @@ async function taskFields(planner: Planner, args: Record<string, unknown>): Prom
     priority: args.priority as string | undefined,
     madeBy: args.made_by as "owner" | "claude" | undefined,
     focus: args.focus as boolean | undefined,
+    // 0 is how an edit takes the length off; left out, it stays as it was.
+    length: args.length_minutes === undefined ? undefined : (args.length_minutes as number) || null,
   };
 }
 
@@ -830,6 +832,7 @@ export const tools: Tool[] = [
       title: z.string().describe("What to do."),
       day: day.optional(),
       time: z.string().optional().describe("A time of day like 17:30; needs a day."),
+      length_minutes: z.number().int().optional().describe("Length in minutes."),
       deadline: day.optional().describe("The day it must be done by, if any."),
       area: z.string().optional().describe("An area's name, like Health."),
       tags: z.array(z.string()).optional().describe("Tag names, without #."),
@@ -858,6 +861,7 @@ export const tools: Tool[] = [
       title: z.string().optional(),
       day: day.optional(),
       time: z.string().optional().describe("Like 17:30, or empty for no time."),
+      length_minutes: z.number().int().optional().describe("0 clears it."),
       deadline: day.optional(),
       area: z.string().optional().describe("An area's name, or empty for none."),
       tags: z.array(z.string()).optional(),

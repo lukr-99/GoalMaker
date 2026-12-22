@@ -79,6 +79,9 @@ public interface ISettingsStore
     /// <summary>The year the January nudge was last put away with Not now on this PC (docs/reviews.md); null for never.</summary>
     int? NewYearDismissed { get; set; }
 
+    /// <summary>The Day Dial's wake and bed times, snap and making room on this PC (docs/day-dial.md).</summary>
+    DialOptions Dial { get; set; }
+
     /// <summary>Dev builds only: another Supabase project to use from the next app start.</summary>
     BackendEnvironment? BackendOverride { get; set; }
 

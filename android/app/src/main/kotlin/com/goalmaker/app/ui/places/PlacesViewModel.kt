@@ -2,6 +2,7 @@ package com.goalmaker.app.ui.places
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.goalmaker.app.application.planning.TaskState
 import com.goalmaker.app.application.planning.GoalList
 import com.goalmaker.app.application.planning.HabitList
 import com.goalmaker.app.application.planning.ReviewList
@@ -80,6 +81,7 @@ class PlacesViewModel(
             tallyToday = tallyToday.slices,
             lifeGoalsOpen = lifeGoalList.count { it.status == LifeGoalRules.OPEN },
             quotes = quoteList.size,
+            onDial = taskList.count { it.state == TaskState.OPEN && it.plannedDate == today && it.plannedTime != null },
         )
     }
 

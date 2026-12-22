@@ -105,6 +105,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Day}" />
                         <DatePicker Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" SelectedDate="{Binding PlannedDate}" AutomationProperties.Name="{DynamicResource Task.Day}" />
@@ -114,19 +115,24 @@
                             <TextBox Text="{Binding PlannedTimeText}" IsEnabled="{Binding HasPlannedDate}" AutomationProperties.Name="{DynamicResource Task.Time}" />
                             <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Task.TimeHint}" />
                         </StackPanel>
-                        <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Deadline}" />
-                        <DatePicker Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" SelectedDate="{Binding Deadline}" AutomationProperties.Name="{DynamicResource Task.Deadline}" />
-                        <ui:Button Grid.Row="2" Grid.Column="2" Margin="8,0,0,8" Content="{DynamicResource Task.Clear}" Command="{Binding ClearDeadlineCommand}" />
-                        <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Area}" />
-                        <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" ItemsSource="{Binding AreaChoices}" SelectedItem="{Binding SelectedArea}"
+                        <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Length}" />
+                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,8">
+                            <TextBox Text="{Binding LengthInput}" AutomationProperties.Name="{DynamicResource Task.Length}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Task.LengthHint}" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Deadline}" />
+                        <DatePicker Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" SelectedDate="{Binding Deadline}" AutomationProperties.Name="{DynamicResource Task.Deadline}" />
+                        <ui:Button Grid.Row="3" Grid.Column="2" Margin="8,0,0,8" Content="{DynamicResource Task.Clear}" Command="{Binding ClearDeadlineCommand}" />
+                        <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Area}" />
+                        <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,8" ItemsSource="{Binding AreaChoices}" SelectedItem="{Binding SelectedArea}"
                                   DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource Task.Area}" />
-                        <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Goal}"
+                        <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Goal}"
                                    Visibility="{Binding HasGoals, Converter={StaticResource BoolToVisibility}}" />
-                        <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,8" ItemsSource="{Binding GoalChoices}" SelectedItem="{Binding SelectedGoal}"
+                        <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,0,0,8" ItemsSource="{Binding GoalChoices}" SelectedItem="{Binding SelectedGoal}"
                                   DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource Task.Goal}"
                                   Visibility="{Binding HasGoals, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Repeat}" />
-                        <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding RepeatChoices}" SelectedItem="{Binding SelectedRepeat}"
+                        <TextBlock Grid.Row="6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Task.Repeat}" />
+                        <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding RepeatChoices}" SelectedItem="{Binding SelectedRepeat}"
                                   DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource Task.Repeat}" />
                     </Grid>
                 </ui:Card>

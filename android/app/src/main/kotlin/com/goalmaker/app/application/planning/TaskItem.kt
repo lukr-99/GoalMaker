@@ -42,6 +42,8 @@ data class TaskItem(
     val itemNumber: Int? = null,
     /** Its position on the Focus Board, or null when it is not on the board. */
     val focusPosition: Double? = null,
+    /** How long it takes, 5 to 1440 minutes; null when the owner never said (docs/day-dial.md). */
+    val durationMinutes: Int? = null,
 ) {
     /** The day it was finished, by the server's timestamp, or null while it is not done. */
     val completedDay: LocalDate? get() {

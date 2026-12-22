@@ -704,6 +704,11 @@
           "name": "focus_position",
           "kind": "real",
           "required": false
+        },
+        {
+          "name": "duration_minutes",
+          "kind": "integer",
+          "required": false
         }
       ]
     },

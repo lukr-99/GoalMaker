@@ -1,5 +1,7 @@
 package com.goalmaker.app.ui.lists
 
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -123,6 +125,7 @@ fun ListsScreen(
     onOpenWant: (String) -> Unit = {},
     onOpenReview: (String, LocalDate) -> Unit = { _, _ -> },
     onOpenProject: ((String) -> Unit)? = null,
+    onOpenDial: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -253,7 +256,15 @@ fun ListsScreen(
                         }
                     },
                     navigationIcon = { PlaceNavigationIcon(onBack) { DayMark(tab, state.lists) } },
-                    actions = { actions() },
+                    actions = {
+                        // Today's way into the Day Dial, whether or not it is pinned (docs/day-dial.md).
+                        if (tab == ListTab.TODAY) {
+                            IconButton(onClick = onOpenDial) {
+                                Icon(Icons.Outlined.Schedule, contentDescription = stringResource(R.string.dial_open_from_today))
+                            }
+                        }
+                        actions()
+                    },
                     scrollBehavior = scrollBehavior,
                 )
             },

@@ -46,6 +46,7 @@ public partial class MainWindow
         Navigation.SetPageProviderService(new PageProvider(new Dictionary<Type, Func<object>>
         {
             [typeof(TodayPage)] = () => new TodayPage(graph.Today),
+            [typeof(DialPage)] = () => new DialPage(graph.Dial, graph.Theme),
             [typeof(TomorrowPage)] = () => new TomorrowPage(graph.Tomorrow),
             [typeof(InboxPage)] = () => new InboxPage(graph.Inbox),
             [typeof(PlanPage)] = () => new PlanPage(graph.Plan),
@@ -216,6 +217,7 @@ public partial class MainWindow
         pendingPage = page switch
         {
             AppPage.Plan => typeof(PlanPage),
+            AppPage.Dial => typeof(DialPage),
             AppPage.Tomorrow => typeof(TomorrowPage),
             AppPage.Inbox => typeof(InboxPage),
             AppPage.Settings => typeof(SettingsPage),

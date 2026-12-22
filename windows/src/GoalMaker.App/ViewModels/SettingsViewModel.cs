@@ -473,6 +473,66 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>When the owner gets up and goes to bed, for the Day Dial (docs/day-dial.md).</summary>
+    public string DialWakeText
+    {
+        get => SettingsFieldRules.Format(settings.Dial.Wake);
+        set
+        {
+            if (SettingsFieldRules.Time(value) is { } wake)
+            {
+                SetDial(settings.Dial with { Wake = wake });
+            }
+        }
+    }
+
+    public string DialBedText
+    {
+        get => SettingsFieldRules.Format(settings.Dial.Bed);
+        set
+        {
+            if (SettingsFieldRules.Time(value) is { } bed)
+            {
+                SetDial(settings.Dial with { Bed = bed });
+            }
+        }
+    }
+
+    public IReadOnlyList<SettingsOption> DialSnapOptions =>
+        [new SettingsOption(5, strings.Get("Settings.DialSnapMinutes", 5)), new SettingsOption(15, strings.Get("Settings.DialSnapMinutes", 15))];
+
+    public SettingsOption? SelectedDialSnap
+    {
+        get => DialSnapOptions.FirstOrDefault(option => (int)option.Value == settings.Dial.Snap);
+        set
+        {
+            if (value?.Value is int snap)
+            {
+                SetDial(settings.Dial with { Snap = snap });
+            }
+        }
+    }
+
+    public bool DialMakeRoom
+    {
+        get => settings.Dial.MakeRoom;
+        set => SetDial(settings.Dial with { MakeRoom = value });
+    }
+
+    private void SetDial(DialOptions options)
+    {
+        if (options == settings.Dial)
+        {
+            return;
+        }
+
+        settings.Dial = options;
+        OnPropertyChanged(nameof(DialWakeText));
+        OnPropertyChanged(nameof(DialBedText));
+        OnPropertyChanged(nameof(SelectedDialSnap));
+        OnPropertyChanged(nameof(DialMakeRoom));
+    }
+
     /// <summary>Checks a typed time on Enter or when the field is left: an error, or null for a good one.</summary>
     public Func<string, string?> ValidateTime => text => SettingsFieldRules.Time(text) is null ? strings.Get("Settings.TimeInvalid") : null;
 

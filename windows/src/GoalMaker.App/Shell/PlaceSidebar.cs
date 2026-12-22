@@ -21,6 +21,7 @@ internal static class PlaceSidebar
     private static readonly Dictionary<string, Type> Places = new(StringComparer.Ordinal)
     {
         [PlaceRules.Today] = typeof(TodayPage),
+        [PlaceRules.Dial] = typeof(DialPage),
         [PlaceRules.Tomorrow] = typeof(TomorrowPage),
         [PlaceRules.Inbox] = typeof(InboxPage),
         [PlaceRules.Calendar] = typeof(CalendarPage),

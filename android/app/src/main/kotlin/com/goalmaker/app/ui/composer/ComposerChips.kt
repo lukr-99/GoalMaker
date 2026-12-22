@@ -57,6 +57,10 @@ fun composerChips(
     draft.plannedTime?.let { time ->
         chips += ComposerChip(SpanKind.TIME, DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(time), null, false, null, of(SpanKind.TIME))
     }
+    draft.durationMinutes?.let { minutes ->
+        // A range is one TIME span, so its length chip removes the whole range.
+        chips += ComposerChip(SpanKind.LENGTH, lengthLabel(minutes), null, false, null, of(SpanKind.LENGTH).ifEmpty { of(SpanKind.TIME) })
+    }
     draft.repeat?.let { rule ->
         chips += ComposerChip(SpanKind.REPEAT, describeRepeat(rule, locale), null, false, null, of(SpanKind.REPEAT))
     }
@@ -83,6 +87,18 @@ fun composerChips(
         chips += ComposerChip(SpanKind.IDEA, stringResource(R.string.composer_idea), null, false, null, of(SpanKind.IDEA))
     }
     return chips
+}
+
+/** "45 min", "2 h" or "1 h 30 min". */
+@Composable
+fun lengthLabel(minutes: Int): String {
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return when {
+        hours == 0 -> stringResource(R.string.length_minutes, rest)
+        rest == 0 -> stringResource(R.string.length_hours, hours)
+        else -> stringResource(R.string.length_hours_minutes, hours, rest)
+    }
 }
 
 /** The line without the given parts, spaces tidied. */

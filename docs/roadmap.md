@@ -167,6 +167,13 @@ update never loses them ([docs/quotes.md](quotes.md), spec stories 124 to 127). 
 - **The PC (M11-03):** the Quotes page.
 - **The connector (M11-04):** `get_quotes`, `add_quote`, `update_quote`, `delete_quote`.
 
+### M12: Day Dial
+
+Today and Tomorrow as a 24-hour ring on both apps, beside the lists ([docs/day-dial.md](day-dial.md),
+ADR 0021): task lengths (migration 0032, read by the composer and the connector), scheduling by
+dragging, neighbours making room, over and free, the light by the hour and Plan tomorrow from
+tomorrow's face. Built from the owner's prototype.
+
 ## After v1
 
 From M6's close-out (2026-09-28):

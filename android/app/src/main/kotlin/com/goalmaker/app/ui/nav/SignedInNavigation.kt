@@ -28,6 +28,8 @@ import java.time.LocalDateTime
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goalmaker.app.composition.AppGraph
 import com.goalmaker.app.domain.navigation.PlaceRules
+import com.goalmaker.app.ui.dial.DialScreen
+import com.goalmaker.app.ui.dial.DialViewModel
 import com.goalmaker.app.ui.settings.SettingsPage
 import com.goalmaker.app.ui.settings.SettingsScreen
 import com.goalmaker.app.ui.settings.SettingsSections
@@ -356,7 +358,20 @@ fun SignedInNavigation(graph: AppGraph) {
                                     },
                                     onOpenReview = openReview,
                                     onOpenProject = openProject,
+                                    onOpenDial = { select(PlaceRules.DIAL) },
                                 )
+                                PlaceRules.DIAL -> {
+                                    val dialViewModel = viewModel(key = "dial-tab") {
+                                        DialViewModel(graph.tasks, graph.habits, graph.events, graph.areas, graph.dial, graph.settings, graph.io, LocalDateTime::now)
+                                    }
+                                    DialScreen(
+                                        viewModel = dialViewModel,
+                                        onOpenTask = { id -> backStack.add(TaskKey(id)) },
+                                        onOpenPlan = { backStack.add(PlanKey) },
+                                        actions = actions,
+                                        onBack = backToHub,
+                                    )
+                                }
                                 PlaceRules.PROJECTS -> ProjectsScreen(
                                     viewModel = projectsViewModel,
                                     onOpenTask = { id -> backStack.add(TaskKey(id)) },

@@ -60,7 +60,19 @@ public static partial class ComposerChips
 
         if (draft.PlannedTime is { } time)
         {
-            Add(SpanKind.Time, time.ToString("t", CultureInfo.CurrentCulture), null, SymbolRegular.Clock24, Of(SpanKind.Time));
+            // A range ("14-15:30") is one part of the line, so one chip says both ends.
+            var said = time.ToString("t", CultureInfo.CurrentCulture);
+            if (draft.Length is { } lasts && Of(SpanKind.Length).Count == 0)
+            {
+                said = strings.Get("Length.Range", said, time.AddMinutes(lasts).ToString("t", CultureInfo.CurrentCulture));
+            }
+
+            Add(SpanKind.Time, said, null, SymbolRegular.Clock24, Of(SpanKind.Time));
+        }
+
+        if (draft.Length is { } minutes && Of(SpanKind.Length) is { Count: > 0 } lengthSpans)
+        {
+            Add(SpanKind.Length, LengthText.Of(minutes, strings), null, SymbolRegular.Timer24, lengthSpans);
         }
 
         if (draft.Repeat is { } rule)

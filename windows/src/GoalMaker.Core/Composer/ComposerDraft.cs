@@ -16,4 +16,7 @@ public sealed record ComposerDraft(
     bool Idea,
     string? Repeat,
     ComposerCommand? Command,
-    IReadOnlyList<ComposerSpan> Spans);
+    IReadOnlyList<ComposerSpan> Spans,
+
+    /// <summary>How long it takes, in minutes (5 to 1440), or null when the line names no length.</summary>
+    int? Length = null);

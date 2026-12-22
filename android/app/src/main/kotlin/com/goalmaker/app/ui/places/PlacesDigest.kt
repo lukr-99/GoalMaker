@@ -20,6 +20,8 @@ data class PlacesDigest(
     val wantsReady: Int = 0,
     val wantsCooling: Int = 0,
     val lifeGoalsOpen: Int = 0,
+    /** Today's open tasks with a time: the arcs still to come round on the Day Dial. */
+    val onDial: Int = 0,
     /** How many quotes the owner keeps. */
     val quotes: Int = 0,
     /** Today's Tally minutes by category, most first, on every device. */

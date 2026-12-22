@@ -84,6 +84,7 @@ import com.goalmaker.app.application.update.UpdateCheckResult
 import com.goalmaker.app.application.update.UpdateRequest
 import com.goalmaker.app.domain.planning.PlanningDay
 import com.goalmaker.app.domain.planning.QuietHours
+import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.planning.ReviewReminder
 import com.goalmaker.app.domain.planning.RitualReminder
 import com.goalmaker.app.domain.problems.Problem
@@ -610,6 +611,8 @@ private fun PlanningRows(
     RowDivider()
     QuietHoursRows(state.quietHours, saved, viewModel::setQuietHours)
     RowDivider()
+    DialRows(state.dial, saved, viewModel::setDial)
+    RowDivider()
     // Important reminders through Do Not Disturb (docs/reminders.md): only the owner can allow it, on
     // the system page; coming back from there resumes this window, so it asks the phone again.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.checkImportantDnd() }
@@ -705,6 +708,53 @@ private fun QuietHoursRows(window: QuietHours, saved: Map<SettingKey, Int>, onCh
         error = invalid,
         onCommit = { onChange(window.copy(end = it)) },
         saved = saved[SettingKey.QUIET_END],
+    )
+}
+
+/** The Day Dial's day (docs/day-dial.md): wake and bed typed as times, the snap, and making room. */
+@Composable
+private fun DialRows(dial: DialSettings, saved: Map<SettingKey, Int>, onChange: (DialSettings) -> Unit) {
+    val clock = remember { DateTimeFormatter.ofPattern("HH:mm") }
+    val wake = remember { CommittedField(clock.format(dial.wake), SettingsFieldRules::time, clock::format) }
+    val bed = remember { CommittedField(clock.format(dial.bed), SettingsFieldRules::time, clock::format) }
+    LaunchedEffect(dial) {
+        wake.stored(clock.format(dial.wake), editing = false)
+        bed.stored(clock.format(dial.bed), editing = false)
+    }
+    val invalid = stringResource(R.string.settings_time_invalid)
+    TextFieldRow(
+        title = stringResource(R.string.settings_dial_wake),
+        hint = stringResource(R.string.settings_dial_wake_hint),
+        field = wake,
+        error = invalid,
+        onCommit = { onChange(dial.copy(wake = it)) },
+        saved = saved[SettingKey.DIAL_WAKE],
+    )
+    RowDivider()
+    TextFieldRow(
+        title = stringResource(R.string.settings_dial_bed),
+        hint = stringResource(R.string.settings_dial_bed_hint),
+        field = bed,
+        error = invalid,
+        onCommit = { onChange(dial.copy(bed = it)) },
+        saved = saved[SettingKey.DIAL_BED],
+    )
+    RowDivider()
+    DropdownRow(
+        title = stringResource(R.string.settings_dial_snap),
+        hint = null,
+        options = DialSettings.SNAPS.map { it to stringResource(R.string.length_minutes, it) },
+        selected = dial.snap,
+        onSelect = { onChange(dial.copy(snap = it)) },
+        saved = saved[SettingKey.DIAL_SNAP],
+    )
+    RowDivider()
+    ToggleRow(
+        title = stringResource(R.string.settings_dial_make_room),
+        hint = stringResource(R.string.settings_dial_make_room_hint),
+        checked = dial.makeRoom,
+        onCheckedChange = { onChange(dial.copy(makeRoom = it)) },
+        saved = saved[SettingKey.DIAL_MAKE_ROOM],
     )
 }
 

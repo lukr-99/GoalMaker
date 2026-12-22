@@ -9,6 +9,7 @@ public static class PlaceIcons
     public static SymbolRegular Of(string place) => place switch
     {
         PlaceRules.Today => SymbolRegular.CalendarToday24,
+        PlaceRules.Dial => SymbolRegular.Clock24,
         PlaceRules.Tomorrow => SymbolRegular.CalendarArrowRight24,
         PlaceRules.Inbox => SymbolRegular.MailInbox24,
         PlaceRules.Calendar => SymbolRegular.CalendarLtr24,

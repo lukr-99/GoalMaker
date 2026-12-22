@@ -361,6 +361,15 @@
             <tray:DropdownRow Label="{DynamicResource Settings.DayStart}" Hint="{DynamicResource Settings.DayStartHint}"
                               Options="{Binding DayStartOptions}" SelectedItem="{Binding SelectedDayStart}" DisplayMemberPath="Text" />
 
+            <!-- The Day Dial (docs/day-dial.md): the hours it counts as awake, how drags snap, and whether neighbours step aside. -->
+            <tray:TextFieldRow Label="{DynamicResource Settings.DialWake}" Hint="{DynamicResource Settings.DialWakeHint}"
+                               Value="{Binding DialWakeText}" Validate="{Binding ValidateTime}" Placeholder="07:00" />
+            <tray:TextFieldRow Label="{DynamicResource Settings.DialBed}" Hint="{DynamicResource Settings.DialBedHint}"
+                               Value="{Binding DialBedText}" Validate="{Binding ValidateTime}" Placeholder="23:00" />
+            <tray:DropdownRow Label="{DynamicResource Settings.DialSnap}" Hint="{DynamicResource Settings.DialSnapHint}"
+                              Options="{Binding DialSnapOptions}" SelectedItem="{Binding SelectedDialSnap}" DisplayMemberPath="Text" />
+            <tray:ToggleRow Label="{DynamicResource Settings.DialMakeRoom}" Hint="{DynamicResource Settings.DialMakeRoomHint}" IsOn="{Binding DialMakeRoom}" />
+
             <!-- Each reminder: a switch, and while it is on its time in half hours, saved when the slider is let go. -->
             <tray:ToggleRow Label="{DynamicResource Settings.PlanReminder}" Hint="{Binding PlanReminderSummary}" IsOn="{Binding PlanReminderOn}" />
             <tray:SliderRow Label="{DynamicResource Settings.ReminderTime}" Minimum="0" Maximum="47" Step="1"

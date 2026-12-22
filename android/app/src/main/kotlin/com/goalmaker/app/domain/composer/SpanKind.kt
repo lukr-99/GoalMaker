@@ -4,6 +4,7 @@ package com.goalmaker.app.domain.composer
 enum class SpanKind {
     DATE,
     TIME,
+    LENGTH,
     REPEAT,
     TAG,
     AREA,

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Timelapse
 import androidx.compose.material.icons.outlined.Today
@@ -35,6 +36,7 @@ object PlaceLook {
     @StringRes
     fun title(place: String): Int = when (place) {
         PlaceRules.TODAY -> R.string.lists_today
+        PlaceRules.DIAL -> R.string.dial_title
         PlaceRules.TOMORROW -> R.string.lists_tomorrow
         PlaceRules.INBOX -> R.string.lists_inbox
         PlaceRules.TASKS -> R.string.all_tasks_title
@@ -55,6 +57,7 @@ object PlaceLook {
 
     fun icon(place: String): ImageVector = when (place) {
         PlaceRules.TODAY -> Icons.Outlined.Today
+        PlaceRules.DIAL -> Icons.Outlined.Schedule
         PlaceRules.TOMORROW -> Icons.Outlined.WbTwilight
         PlaceRules.INBOX -> Icons.Outlined.Inbox
         PlaceRules.TASKS -> Icons.Outlined.Checklist

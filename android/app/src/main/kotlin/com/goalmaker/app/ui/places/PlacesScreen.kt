@@ -320,6 +320,7 @@ private fun Live(place: String, digest: PlacesDigest, hero: Boolean) {
             if (digest.goalsTotal == 0) Line(stringResource(R.string.places_goals_none), muted)
             else Ringed(digest.goalsHit, digest.goalsTotal)
         PlaceRules.INBOX -> BigNumber(digest.inbox, stringResource(R.string.places_inbox), muted)
+        PlaceRules.DIAL -> Line(stringResource(R.string.places_dial, digest.onDial), muted)
         PlaceRules.TOMORROW -> Line(stringResource(R.string.places_tomorrow, digest.tomorrow), muted)
         PlaceRules.CALENDAR -> Line(stringResource(R.string.places_calendar, digest.comingWeek), muted)
         PlaceRules.PROJECTS -> Line(stringResource(R.string.places_projects, digest.projectsOpen, digest.projectsDoing), muted)

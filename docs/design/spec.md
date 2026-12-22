@@ -134,6 +134,13 @@ the phone behind a Tasks / Habits switch under the date, on Windows in a panel b
 them where the window is narrow). A limit is never counted as left, and once every habit is done a
 short card on the hero colors says so.
 
+### Day Dial
+
+A place of its own ([day dial](../day-dial.md)). The PC shows the ring in the middle with names
+beside it and the tray and habits at the side. The phone shows the ring on top without names, the
+picked task in a card, and the tray and habits below; hold lifts a block, and Tomorrow and No time
+appear as targets while dragging.
+
 ### Goals
 
 The owner's pick from the habits, goals and add prototypes (2026-10-01): the horizon rings on top,

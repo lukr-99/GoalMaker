@@ -77,6 +77,7 @@ export function taskLine(
   if (task.topPriority) parts.push("top priority");
   if (options.showDay && task.plannedDate) parts.push(task.plannedDate);
   if (task.plannedTime) parts.push(task.plannedTime);
+  if (task.durationMinutes) parts.push(`${task.durationMinutes} min`);
   const area = task.areaId ? names.areas.get(task.areaId) : undefined;
   if (area) parts.push(`@${area.name}`);
   const tags = (names.links.get(task.id) ?? []).map((id) => names.tags.get(id)).filter((tag) => tag !== undefined);

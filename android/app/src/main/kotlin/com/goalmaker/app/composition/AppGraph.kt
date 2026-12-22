@@ -8,6 +8,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.goalmaker.app.BuildConfig
+import com.goalmaker.app.application.dial.DialActions
 import com.goalmaker.app.application.about.AppInfo
 import com.goalmaker.app.application.assistant.AssistantClient
 import com.goalmaker.app.application.auth.AppLock
@@ -386,6 +387,7 @@ class AppGraph(context: Context) {
     )
 
     val tasks = TaskList(replica, newRows, areas, tags, projects, sync::request, ::today)
+    val dial = DialActions(tasks, habits, { settings.dayStartHour.value }, { settings.dial.value.wake })
 
     /** Reading the owner's data out to a file and back in (docs/backup.md). */
     val backup = BackupService(

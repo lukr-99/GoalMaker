@@ -120,6 +120,15 @@ composition root creates everything
   Today flyout and the double click) and `Startup/SingleInstance` (a second launch hands over its
   switches) stay GoalMaker's own until the kit can do the same.
 
+### The Day Dial
+
+Both apps split it the same way ([day dial](docs/day-dial.md), ADR 0021): the pure rules held to
+`contracts/vectors/dial.json` (Android `domain/planning/DialRules` and `DayLight`, Windows
+`Planning/DialRules`), one `DialActions` layer through which every change is made and undone
+(Android `application/dial/`, Windows `Planning/`), and the ring itself in the UI (Android
+`ui/dial/`, Windows `Controls/Dial*` and `Views/DialPage`). The dial adds no storage beyond
+`tasks.duration_minutes`; wake, bed, snap and make room are device settings.
+
 ### Shared behavior (`contracts/`)
 
 Rules that must match across Kotlin and C# live as vector files, one per rule, listed in

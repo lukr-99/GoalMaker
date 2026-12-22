@@ -22,6 +22,7 @@ import com.goalmaker.app.domain.backup.BackupProblem
 import com.goalmaker.app.domain.backup.BackupRules
 import com.goalmaker.app.domain.design.DesignTokens
 import com.goalmaker.app.domain.planning.QuietHours
+import com.goalmaker.app.domain.settings.DialSettings
 import com.goalmaker.app.domain.settings.ReduceMotion
 import com.goalmaker.app.domain.settings.ThemeMode
 import java.time.LocalDate
@@ -64,6 +65,7 @@ class SettingsViewModel(
             appearance = settings.appearance.value,
             dayStartHour = settings.dayStartHour.value,
             quietHours = settings.quietHours.value,
+            dial = settings.dial.value,
             planTomorrowReminder = settings.planTomorrowReminder.value,
             weeklyReviewReminder = settings.weeklyReviewReminder.value,
             weeklyReviewWeekday = settings.weeklyReviewWeekday.value,
@@ -110,6 +112,9 @@ class SettingsViewModel(
         }
         viewModelScope.launch {
             settings.quietHours.collect { window -> state.update { it.copy(quietHours = window) } }
+        }
+        viewModelScope.launch {
+            settings.dial.collect { dial -> state.update { it.copy(dial = dial) } }
         }
         viewModelScope.launch {
             settings.appLock.collect { on -> state.update { it.copy(appLock = on) } }
@@ -171,6 +176,16 @@ class SettingsViewModel(
     fun setDayStartHour(hour: Int) {
         settings.setDayStartHour(hour)
         saved.mark(SettingKey.DAY_START)
+    }
+
+    /** The Day Dial's wake and bed times, snap and making room (docs/day-dial.md). */
+    fun setDial(dial: DialSettings) {
+        val before = state.value.dial
+        settings.setDial(dial)
+        if (dial.wake != before.wake) saved.mark(SettingKey.DIAL_WAKE)
+        if (dial.bed != before.bed) saved.mark(SettingKey.DIAL_BED)
+        if (dial.snap != before.snap) saved.mark(SettingKey.DIAL_SNAP)
+        if (dial.makeRoom != before.makeRoom) saved.mark(SettingKey.DIAL_MAKE_ROOM)
     }
 
     /** Quiet hours hold ordinary reminders back (docs/reminders.md); the alarm is armed again. */
